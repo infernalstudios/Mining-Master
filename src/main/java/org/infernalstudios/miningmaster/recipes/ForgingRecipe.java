@@ -78,10 +78,14 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
     @Override
     public ItemStack assemble(Container inv, RegistryAccess access) {
         ItemStack itemstack = this.result.copy();
-        CompoundTag compoundnbt = inv.getItem(0).getTag();
-        if (compoundnbt != null) {
-            itemstack.setTag(compoundnbt.copy());
+        CompoundTag newTag = itemstack.getOrCreateTag();
+        CompoundTag originalTag = inv.getItem(0).getTag();
+        if (originalTag != null) {
+            for (String key : originalTag.getAllKeys()) {
+                if (!newTag.contains(key)) newTag.put(key, originalTag.get(key));
+            }
         }
+        itemstack.setTag(newTag);
 
         for (Pair<Enchantment, Integer> enchantment : this.enchantments) {
             itemstack.enchant(enchantment.getFirst(), enchantment.getSecond());
@@ -114,17 +118,7 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
     }
 
     public static ItemStack deserializeItem(JsonObject object) {
-        String s = GsonHelper.getAsString(object, "item");
-        Item item = ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(s));
-        if (item == null) {
-            throw new JsonSyntaxException("Unknown item '" + s + "'");
-        }
-        if (object.has("data")) {
-            throw new JsonParseException("Disallowed data tag found");
-        } else {
-            int i = GsonHelper.getAsInt(object, "count", 1);
-            return CraftingHelper.getItemStack(object, true);
-        }
+        return CraftingHelper.getItemStack(object, true, true);
     }
 
     public static class ForgingRecipeType implements RecipeType<ForgingRecipe> {
