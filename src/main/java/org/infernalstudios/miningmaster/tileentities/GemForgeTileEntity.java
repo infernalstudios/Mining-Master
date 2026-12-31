@@ -50,8 +50,6 @@ import org.infernalstudios.miningmaster.recipes.ForgingRecipe;
 import javax.annotation.Nullable;
 
 public class GemForgeTileEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeHolder, StackedContentsCompatible {
-    private static final int FORGE_TIME_TOTAL = 300;
-
     @Nullable
     protected Component customName;
     private final ItemStackHandler inventory = new ItemStackHandler(10){
@@ -64,6 +62,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
 
     private final Object2IntOpenHashMap<ResourceLocation> recipes = new Object2IntOpenHashMap<>();
     private int forgeTime = 0;
+    private int forgeTimeTotal = 300;
 
     private boolean forgeActive;
     private boolean recipeValid;
@@ -71,18 +70,13 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
     // I know this is sloppy, but Containers can only track Int Arrays
     protected final ContainerData forgeData = new ContainerData() {
         public int get(int index) {
-            switch(index) {
-                case 0:
-                    return GemForgeTileEntity.this.forgeActive ? 1 : 0;
-                case 1:
-                    return GemForgeTileEntity.this.recipeValid ? 1 : 0;
-                case 2:
-                    return GemForgeTileEntity.this.forgeTime;
-                case 3:
-                    return GemForgeTileEntity.this.FORGE_TIME_TOTAL;
-                default:
-                    return 0;
-            }
+            return switch (index) {
+                case 0 -> GemForgeTileEntity.this.forgeActive ? 1 : 0;
+                case 1 -> GemForgeTileEntity.this.recipeValid ? 1 : 0;
+                case 2 -> GemForgeTileEntity.this.forgeTime;
+                case 3 -> GemForgeTileEntity.this.forgeTimeTotal;
+                default -> 0;
+            };
         }
 
         public void set(int index, int k) {
@@ -123,11 +117,12 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         if (!level.isClientSide) {
             ForgingRecipe recipe = level.getRecipeManager().getRecipeFor(MMRecipes.FORGING_RECIPE_TYPE, gemForge, level).orElse(null);
             gemForge.recipeValid = gemForge.canForge(recipe);
+            if (gemForge.recipeValid) gemForge.forgeTimeTotal = recipe.duration();
 
             if (gemForge.recipeValid && gemForge.forgeActive) {
                 ++gemForge.forgeTime;
 
-                if (gemForge.forgeTime >= FORGE_TIME_TOTAL) {
+                if (gemForge.forgeTime >= gemForge.forgeTimeTotal) {
                     gemForge.forgeTime = 0;
                     gemForge.forge(recipe);
                     flag1 = true;

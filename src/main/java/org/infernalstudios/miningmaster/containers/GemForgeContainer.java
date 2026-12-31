@@ -37,6 +37,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 import org.infernalstudios.miningmaster.init.MMContainerTypes;
 import org.infernalstudios.miningmaster.recipes.GemForgeServerRecipePlacer;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nonnull;
 
@@ -85,7 +86,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         (new GemForgeServerRecipePlacer<>(this)).place(player, (Recipe<Container>) recipe, placeAll);
     }
 
-    public boolean stillValid(Player playerIn) {
+    public boolean stillValid(@NotNull Player playerIn) {
         return true;
     }
 
@@ -94,7 +95,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         this.broadcastChanges();
     }
 
-    public void fillCraftSlotsStackedContents(StackedContents itemHelperIn) {
+    public void fillCraftSlotsStackedContents(@NotNull StackedContents itemHelperIn) {
         if (this.forgeInventory instanceof StackedContentsCompatible) {
             ((StackedContentsCompatible)this.forgeInventory).fillStackedContents(itemHelperIn);
         }
@@ -106,7 +107,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         }
     }
 
-    public boolean recipeMatches(Recipe<? super Container> recipeIn) {
+    public boolean recipeMatches(@NotNull Recipe<? super Container> recipeIn) {
         SimpleContainer inventory = new SimpleContainer(10);
         for(int i = 0; i < inventory.getContainerSize(); i++) {
             inventory.setItem(i, this.forgeInventory.getStackInSlot(i));
@@ -156,7 +157,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
     }
 
     @Override
-    public RecipeBookType getRecipeBookType() {
+    public @NotNull RecipeBookType getRecipeBookType() {
         return RecipeBookType.valueOf("GEM_FORGE");
     }
 
@@ -165,10 +166,10 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         return slot != this.getResultSlotIndex();
     }
 
-    public ItemStack quickMoveStack(Player playerIn, int index) {
+    public @NotNull ItemStack quickMoveStack(@NotNull Player playerIn, int index) {
         ItemStack itemstack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        if (slot != null && slot.hasItem()) {
+        if (slot.hasItem()) {
             ItemStack itemstack1 = slot.getItem();
             itemstack = itemstack1.copy();
             if (index < 10) {
@@ -189,7 +190,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         return itemstack;
     }
 
-    class GemSlot extends SlotItemHandler {
+    static class GemSlot extends SlotItemHandler {
         public GemSlot(ItemStackHandler inventoryIn, int index, int xIn, int yIn) {
             super(inventoryIn, index, xIn, yIn);
         }
@@ -202,7 +203,7 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         }
     }
 
-    class CatalystSlot extends SlotItemHandler {
+    static class CatalystSlot extends SlotItemHandler {
         public CatalystSlot(ItemStackHandler inventoryIn, int index, int xIn, int yIn) {
             super(inventoryIn, index, xIn, yIn);
         }
