@@ -200,20 +200,6 @@ public class GemForgeContainer extends RecipeBookMenu<Container> {
         public boolean mayPlace(ItemStack stack) {
             return true;
         }
-
-        /**
-         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the
-         * case of armor slots)
-         */
-        @Override
-        public int getMaxStackSize() {
-            return 1;
-        }
-
-        @Override
-        public int getMaxStackSize(@Nonnull ItemStack stack) {
-            return 1;
-        }
     }
 
     class CatalystSlot extends SlotItemHandler {
