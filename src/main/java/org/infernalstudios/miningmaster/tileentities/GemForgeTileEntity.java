@@ -308,11 +308,13 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
     }
 
     public boolean canPlaceItem(int index, ItemStack stack) {
-        if (this.getItem(index).getCount() != 0) {
+        if (recipeValid) {
             return false;
         } else if (index < 9) {
+            if (this.getItem(index).getCount() >= 64) return false;
             return stack.is(MMTags.Items.GEMS);
         } else {
+            if (this.getItem(index).getCount() != 0) return false;
             return stack.is(MMTags.Items.CATALYSTS);
         }
     }
