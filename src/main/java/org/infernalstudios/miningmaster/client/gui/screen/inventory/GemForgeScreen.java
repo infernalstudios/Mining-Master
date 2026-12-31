@@ -177,7 +177,8 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
             this.setY(this.yOffset + this.screen.topPos);
         }
 
-        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        @Override
+        public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, GUI_TEXTURE);
