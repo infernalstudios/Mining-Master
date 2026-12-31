@@ -75,31 +75,31 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
 
 
     public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(matrixStack);
-        if (this.recipeGui.isVisible() && this.widthTooNarrowIn) {
-            this.renderBg(matrixStack, partialTicks, mouseX, mouseY);
-            this.recipeGui.render(matrixStack, mouseX, mouseY, partialTicks);
+        renderBackground(matrixStack);
+        if (recipeGui.isVisible() && this.widthTooNarrowIn) {
+            renderBg(matrixStack, partialTicks, mouseX, mouseY);
+            recipeGui.render(matrixStack, mouseX, mouseY, partialTicks);
         } else {
-            this.recipeGui.render(matrixStack, mouseX, mouseY, partialTicks);
+            recipeGui.render(matrixStack, mouseX, mouseY, partialTicks);
             super.render(matrixStack, mouseX, mouseY, partialTicks);
-            this.recipeGui.renderGhostRecipe(matrixStack, this.leftPos, this.topPos, true, partialTicks);
+            recipeGui.renderGhostRecipe(matrixStack, leftPos, topPos, true, partialTicks);
         }
 
-        this.renderTooltip(matrixStack, mouseX, mouseY);
-        this.recipeGui.renderTooltip(matrixStack, this.leftPos, this.topPos, mouseX, mouseY);
+        renderTooltip(matrixStack, mouseX, mouseY);
+        recipeGui.renderTooltip(matrixStack, leftPos, topPos, mouseX, mouseY);
     }
 
     protected void renderBg(PoseStack matrixStack, float partialTicks, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, GUI_TEXTURE);
-        int i = this.leftPos;
-        int j = this.topPos;
-        this.blit(matrixStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        int i = leftPos;
+        int j = topPos;
+        blit(matrixStack, i, j, 0, 0, imageWidth, imageHeight);
 
-        if (this.menu.isForgeActive()) {
-            int k = this.menu.getForgeTimeScaled();
-            this.blit(matrixStack, i + 60 + k, Math.min(j + 33 + k, j + 49), 176 + k,  Math.min(k, 16), 56 - (2 * k), Math.max(36 - (2 * k), 3));
+        if (menu.isForgeActive()) {
+            int k = menu.getForgeTimeScaled();
+            blit(matrixStack, i + 60 + k, Math.min(j + 33 + k, j + 49), 176 + k,  Math.min(k, 16), 56 - (2 * k), Math.max(36 - (2 * k), 3));
         }
     }
 
@@ -107,7 +107,7 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
         if (this.recipeGui.mouseClicked(mouseX, mouseY, button)) {
             return true;
         } else {
-            return this.widthTooNarrowIn && this.recipeGui.isVisible() || super.mouseClicked(mouseX, mouseY, button);
+            return widthTooNarrowIn && recipeGui.isVisible() || super.mouseClicked(mouseX, mouseY, button);
         }
     }
 
@@ -116,28 +116,28 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
      */
     protected void slotClicked(Slot slotIn, int slotId, int mouseButton, ClickType type) {
         super.slotClicked(slotIn, slotId, mouseButton, type);
-        this.recipeGui.slotClicked(slotIn);
+        recipeGui.slotClicked(slotIn);
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return !this.recipeGui.keyPressed(keyCode, scanCode, modifiers) && super.keyPressed(keyCode, scanCode, modifiers);
+        return !recipeGui.keyPressed(keyCode, scanCode, modifiers) && super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn, int mouseButton) {
-        boolean flag = mouseX < (double)guiLeftIn || mouseY < (double)guiTopIn || mouseX >= (double)(guiLeftIn + this.imageWidth) || mouseY >= (double)(guiTopIn + this.imageHeight);
-        return this.recipeGui.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && flag;
+        boolean flag = mouseX < (double)guiLeftIn || mouseY < (double)guiTopIn || mouseX >= (double)(guiLeftIn + imageWidth) || mouseY >= (double)(guiTopIn + imageHeight);
+        return recipeGui.hasClickedOutside(mouseX, mouseY, leftPos, topPos, imageWidth, imageHeight, mouseButton) && flag;
     }
 
     public boolean charTyped(char codePoint, int modifiers) {
-        return this.recipeGui.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
+        return recipeGui.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
     }
 
     public void recipesUpdated() {
-        this.recipeGui.recipesUpdated();
+        recipeGui.recipesUpdated();
     }
 
     public RecipeBookComponent getRecipeBookComponent() {
-        return this.recipeGui;
+        return recipeGui;
     }
 
     @OnlyIn(Dist.CLIENT)
