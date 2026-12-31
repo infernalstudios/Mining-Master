@@ -129,6 +129,11 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
             if (gemForge.recipeValid) gemForge.forgeTimeTotal = recipe.duration();
             else gemForge.forgeTimeTotal = 300;
 
+            if (level.hasNeighborSignal(pos) && gemForge.recipeValid && !gemForge.forgeActive) {
+                gemForge.forgeActive = true;
+                gemForge.forgeTime = 0;
+            }
+
             if (gemForge.recipeValid && gemForge.forgeActive) {
                 ++gemForge.forgeTime;
 
