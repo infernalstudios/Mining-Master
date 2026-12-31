@@ -22,7 +22,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,11 +37,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import org.infernalstudios.miningmaster.MiningMaster;
@@ -57,8 +54,6 @@ import org.infernalstudios.miningmaster.recipes.ForgingRecipe;
 import javax.annotation.Nullable;
 
 public class GemForgeTileEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeHolder, StackedContentsCompatible {
-    private static final int FORGE_TIME_TOTAL = 300;
-
     @Nullable
     protected Component customName;
     private final ItemStackHandler inventory = new ItemStackHandler(10){
@@ -71,6 +66,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
 
     private final Object2IntOpenHashMap<ResourceLocation> recipes = new Object2IntOpenHashMap<>();
     private int forgeTime = 0;
+    private int forgeTimeTotal = 300;
 
     private boolean forgeActive;
     private boolean recipeValid;
@@ -86,7 +82,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
                 case 2:
                     return GemForgeTileEntity.this.forgeTime;
                 case 3:
-                    return GemForgeTileEntity.this.FORGE_TIME_TOTAL;
+                    return GemForgeTileEntity.this.forgeTimeTotal;
                 default:
                     return 0;
             }
@@ -130,11 +126,13 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         if (!level.isClientSide) {
             ForgingRecipe recipe = level.getRecipeManager().getRecipeFor(MMRecipes.FORGING_RECIPE_TYPE, gemForge, level).orElse(null);
             gemForge.recipeValid = gemForge.canForge(recipe);
+            if (gemForge.recipeValid) gemForge.forgeTimeTotal = recipe.duration();
+            else gemForge.forgeTimeTotal = 300;
 
             if (gemForge.recipeValid && gemForge.forgeActive) {
                 ++gemForge.forgeTime;
 
-                if (gemForge.forgeTime >= FORGE_TIME_TOTAL) {
+                if (gemForge.forgeTime >= gemForge.forgeTimeTotal) {
                     gemForge.forgeTime = 0;
                     gemForge.forge(recipe);
                     flag1 = true;

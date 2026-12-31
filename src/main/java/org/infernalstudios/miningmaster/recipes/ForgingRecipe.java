@@ -35,33 +35,26 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraftforge.common.util.RecipeMatcher;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.init.MMRecipes;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
-public class ForgingRecipe implements IForgingRecipe {
-    private final ResourceLocation recipeId;
-    private final Ingredient catalyst;
-    private final NonNullList<Ingredient> recipeGems;
-    private final NonNullList<Pair<Enchantment,Integer>> enchantments;
-    private final ItemStack result;
-
-    public ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonNullList<Ingredient> recipeGems, NonNullList<Pair<Enchantment,Integer>> enchantments, ItemStack result) {
-        this.recipeId = recipeId;
-        this.catalyst = catalyst;
-        this.recipeGems = recipeGems;
-        this.enchantments = enchantments;
-        this.result = result;
-    }
+public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonNullList<Ingredient> recipeGems,
+                            NonNullList<Pair<Enchantment, Integer>> enchantments,
+                            ItemStack result, int duration) implements IForgingRecipe {
 
     public boolean matches(Container inv, Level worldIn) {
         boolean catalystMatches = this.catalyst.test(inv.getItem(9));
 
-        java.util.List<ItemStack> inputs = new java.util.ArrayList<>();
+        List<ItemStack> inputs = new ArrayList<>();
         int i = 0;
 
-        for(int j = 0; j < 9; ++j) {
+        for (int j = 0; j < 9; ++j) {
             ItemStack itemstack = inv.getItem(j);
             if (!itemstack.isEmpty()) {
                 ++i;
@@ -69,16 +62,16 @@ public class ForgingRecipe implements IForgingRecipe {
             }
         }
 
-        return catalystMatches && i == this.recipeGems.size() && net.minecraftforge.common.util.RecipeMatcher.findMatches(inputs,  this.recipeGems) != null;
+        return catalystMatches && i == this.recipeGems.size() && RecipeMatcher.findMatches(inputs, this.recipeGems) != null;
     }
 
     public ItemStack getDefaultedOutput() {
         ItemStack itemstack = this.result.copy();
-        
+
         for (Pair<Enchantment, Integer> enchantment : this.enchantments) {
             itemstack.enchant(enchantment.getFirst(), enchantment.getSecond());
         }
-        
+
         return itemstack;
     }
 
@@ -130,7 +123,7 @@ public class ForgingRecipe implements IForgingRecipe {
             throw new JsonParseException("Disallowed data tag found");
         } else {
             int i = GsonHelper.getAsInt(object, "count", 1);
-            return net.minecraftforge.common.crafting.CraftingHelper.getItemStack(object, true);
+            return CraftingHelper.getItemStack(object, true);
         }
     }
 
@@ -146,10 +139,10 @@ public class ForgingRecipe implements IForgingRecipe {
         @Override
         public ForgingRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
             NonNullList<Ingredient> gemList = readIngredients(GsonHelper.getAsJsonArray(json, "gems"));
-            NonNullList<Pair<Enchantment,Integer>> enchantmentList = NonNullList.create();
+            NonNullList<Pair<Enchantment, Integer>> enchantmentList = NonNullList.create();
 
             if (json.has("enchantments")) {
-                   enchantmentList = readEnchantments(GsonHelper.getAsJsonArray(json, "enchantments"));
+                enchantmentList = readEnchantments(GsonHelper.getAsJsonArray(json, "enchantments"));
             }
 
             if (gemList.isEmpty()) {
@@ -165,14 +158,18 @@ public class ForgingRecipe implements IForgingRecipe {
                     catalyst = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "catalyst"));
                 }
 
-                return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result);
+                int duration;
+                if (json.has("duration")) duration = GsonHelper.getAsInt(json, "duration");
+                else duration = 300;
+
+                return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result, duration);
             }
         }
 
         private static NonNullList<Ingredient> readIngredients(JsonArray ingredientArray) {
             NonNullList<Ingredient> nonnulllist = NonNullList.create();
 
-            for(int i = 0; i < ingredientArray.size(); ++i) {
+            for (int i = 0; i < ingredientArray.size(); ++i) {
                 Ingredient ingredient = Ingredient.fromJson(ingredientArray.get(i));
                 if (!ingredient.isEmpty()) {
                     nonnulllist.add(ingredient);
@@ -182,11 +179,11 @@ public class ForgingRecipe implements IForgingRecipe {
             return nonnulllist;
         }
 
-        private static NonNullList<Pair<Enchantment,Integer>> readEnchantments(JsonArray enchantmentArray) {
-            NonNullList<Pair<Enchantment,Integer>> enchantments = NonNullList.create();
+        private static NonNullList<Pair<Enchantment, Integer>> readEnchantments(JsonArray enchantmentArray) {
+            NonNullList<Pair<Enchantment, Integer>> enchantments = NonNullList.create();
 
-            for(int i = 0; i < enchantmentArray.size(); ++i) {
-                Enchantment enchantment = parseEnchantment(GsonHelper.convertToJsonObject(enchantmentArray.get(i),"enchantment"));
+            for (int i = 0; i < enchantmentArray.size(); ++i) {
+                Enchantment enchantment = parseEnchantment(GsonHelper.convertToJsonObject(enchantmentArray.get(i), "enchantment"));
                 int lvl = parseEnchantmentLevel(GsonHelper.convertToJsonObject(enchantmentArray.get(i), "lvl"));
 
                 enchantments.add(new Pair<>(enchantment, lvl));
@@ -222,12 +219,12 @@ public class ForgingRecipe implements IForgingRecipe {
             int i = buffer.readVarInt();
             NonNullList<Ingredient> gemList = NonNullList.withSize(i, Ingredient.EMPTY);
 
-            for(int j = 0; j < gemList.size(); j++) {
+            for (int j = 0; j < gemList.size(); j++) {
                 gemList.set(j, Ingredient.fromNetwork(buffer));
             }
 
             int k = buffer.readVarInt();
-            NonNullList<Pair<Enchantment,Integer>> enchantmentList = NonNullList.create();
+            NonNullList<Pair<Enchantment, Integer>> enchantmentList = NonNullList.create();
 
             for (int j = 0; j < k; j++) {
                 Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(buffer.readResourceLocation());
@@ -237,7 +234,8 @@ public class ForgingRecipe implements IForgingRecipe {
             }
 
             ItemStack result = buffer.readItem();
-            return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result);
+            int duration = buffer.readInt();
+            return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result, duration);
         }
 
         @Override
@@ -245,17 +243,18 @@ public class ForgingRecipe implements IForgingRecipe {
             recipe.catalyst.toNetwork(buffer);
             buffer.writeVarInt(recipe.recipeGems.size());
 
-            for(Ingredient ingredient : recipe.recipeGems) {
+            for (Ingredient ingredient : recipe.recipeGems) {
                 ingredient.toNetwork(buffer);
             }
 
             buffer.writeVarInt(recipe.enchantments.size());
-            for(Pair<Enchantment,Integer> enchantment : recipe.enchantments) {
+            for (Pair<Enchantment, Integer> enchantment : recipe.enchantments) {
                 buffer.writeResourceLocation(ForgeRegistries.ENCHANTMENTS.getKey(enchantment.getFirst()));
                 buffer.writeVarInt(enchantment.getSecond());
             }
 
             buffer.writeItem(recipe.result);
+            buffer.writeInt(recipe.duration);
         }
     }
 }
