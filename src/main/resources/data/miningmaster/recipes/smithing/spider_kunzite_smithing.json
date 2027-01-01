@@ -8,6 +8,7 @@
   },
   "enchantments": [
     "minecraft:bane_of_arthropods",
-    "minecraft:silk_touch"
+    "minecraft:silk_touch",
+    "miningmaster:web_walker"
   ]
 }
