@@ -30,12 +30,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
-import org.infernalstudios.miningmaster.items.GemArmorItem;
-import org.infernalstudios.miningmaster.items.GemAxeItem;
-import org.infernalstudios.miningmaster.items.GemBowItem;
-import org.infernalstudios.miningmaster.items.GemItem;
-import org.infernalstudios.miningmaster.items.GemPickaxeItem;
-import org.infernalstudios.miningmaster.items.GemSwordItem;
+import org.infernalstudios.miningmaster.items.*;
 
 import java.util.function.Supplier;
 
@@ -103,7 +98,12 @@ public class MMItems {
                     .title(Component.literal("Mining Master"))
                     .displayItems((features, output) -> {
                         for (RegistryObject<Item> item : ITEMS.getEntries()) {
-                            if (item != TAB_ITEM) output.accept(item.get());
+                            if (item != TAB_ITEM) {
+                                if (item.get() instanceof GemItem) output.accept(item.get());
+                                else {
+                                    output.accept(item.get().getDefaultInstance());
+                                }
+                            }
                         }
                     })
             .build());

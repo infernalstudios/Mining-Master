@@ -31,6 +31,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
@@ -41,6 +42,15 @@ public class GemBowItem extends BowItem {
     public GemBowItem(Properties builder,  Pair<Supplier<Enchantment>, Integer>... enchantments) {
         super(builder);
         this.enchantments = enchantments;
+    }
+
+    @Override
+    public @NotNull ItemStack getDefaultInstance() {
+        ItemStack instance = super.getDefaultInstance();
+        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
+            instance.enchant(pair.getFirst().get(), pair.getSecond());
+        }
+        return instance;
     }
 
     @Override

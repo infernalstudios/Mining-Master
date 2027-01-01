@@ -22,6 +22,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
@@ -34,6 +35,15 @@ public class GemArmorItem extends ArmorItem {
         super(materialIn, slot, builderIn);
         this.repairItems = repairItems;
         this.enchantments = enchantments;
+    }
+
+    @Override
+    public @NotNull ItemStack getDefaultInstance() {
+        ItemStack instance = super.getDefaultInstance();
+        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
+            instance.enchant(pair.getFirst().get(), pair.getSecond());
+        }
+        return instance;
     }
 
     @Override

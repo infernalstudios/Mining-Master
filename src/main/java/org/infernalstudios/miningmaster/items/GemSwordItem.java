@@ -22,6 +22,7 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
@@ -34,6 +35,15 @@ public class GemSwordItem extends SwordItem {
         super(tier, attackDamageIn, attackSpeedIn, builderIn);
         this.repairItems = repairItems;
         this.enchantments = enchantments;
+    }
+
+    @Override
+    public @NotNull ItemStack getDefaultInstance() {
+        ItemStack instance = super.getDefaultInstance();
+        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
+            instance.enchant(pair.getFirst().get(), pair.getSecond());
+        }
+        return instance;
     }
 
     @Override
