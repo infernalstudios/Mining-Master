@@ -16,18 +16,19 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.tileentities.GemForgeTileEntity;
 
-public class MMTileEntityTypes {
-    public static final DeferredRegister<BlockEntityType<?>> TILE_ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MiningMaster.MOD_ID);
+import java.util.function.Supplier;
 
-    public static final RegistryObject<BlockEntityType<GemForgeTileEntity>> GEM_FORGE_TILE_ENTITY = TILE_ENTITY_TYPES.register("gem_forge_tile_entity", () -> BlockEntityType.Builder.of(GemForgeTileEntity::new, MMBlocks.GEM_FORGE.get()).build(null));
+public class MMTileEntityTypes {
+    public static final DeferredRegister<BlockEntityType<?>> TILE_ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, MiningMaster.MOD_ID);
+
+    public static final Supplier<BlockEntityType<GemForgeTileEntity>> GEM_FORGE_TILE_ENTITY = TILE_ENTITY_TYPES.register("gem_forge_tile_entity", () -> BlockEntityType.Builder.of(GemForgeTileEntity::new, MMBlocks.GEM_FORGE.get()).build(null));
 
     public static void register(IEventBus eventBus) {
         TILE_ENTITY_TYPES.register(eventBus);
