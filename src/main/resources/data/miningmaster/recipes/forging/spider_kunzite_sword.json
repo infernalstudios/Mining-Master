@@ -25,7 +25,7 @@
   },
   "enchantments": [
     {
-      "enchantment": "minecraft:smite",
+      "enchantment": "minecraft:bane_of_arthropods",
       "lvl": 6
     }
   ]
