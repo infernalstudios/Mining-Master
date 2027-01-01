@@ -241,7 +241,7 @@
   "enchantment.miningmaster.grace.desc": "Gives the user a burst of Dolphin's Grace when entering water, at the cost of durability decay while the effect is active. Requires the user to return to land to recharge.",
 
   "enchantment.miningmaster.web_walker": "Web Walker",
-  "enchantment.miningmaster.web_walker.desc": "Grants the user enhanced mobility on cobwebs and makes cobwebs prevent all fall damage.",
+  "enchantment.miningmaster.web_walker.desc": "Grants the user enhanced vertical mobility in Cobwebs and makes cobwebs prevent all fall damage.",
 
 
   "tetra.improvement.enchantment/miningmaster_floatation.name": "Floatation",
