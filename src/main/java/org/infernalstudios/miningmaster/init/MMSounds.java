@@ -16,26 +16,27 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
 
+import java.util.function.Supplier;
+
 public class MMSounds {
-    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MiningMaster.MOD_ID);
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, MiningMaster.MOD_ID);
 
     // GEM FORGE
-    public static final RegistryObject<SoundEvent> GEM_FORGE_COOK = registerSound("gemforge.cook");
-    public static final RegistryObject<SoundEvent> GEM_FORGE_COMPLETE = registerSound("gemforge.complete");
+    public static final Supplier<SoundEvent> GEM_FORGE_COOK = registerSound("gemforge.cook");
+    public static final Supplier<SoundEvent> GEM_FORGE_COMPLETE = registerSound("gemforge.complete");
     public static void register(IEventBus eventBus) {
         SOUNDS.register(eventBus);
         MiningMaster.LOGGER.info("Mining Master: Sounds Registered!");
     }
 
-    public static RegistryObject<SoundEvent> registerSound(String name) {
+    public static Supplier<SoundEvent> registerSound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, name)));
     }
 }

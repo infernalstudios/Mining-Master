@@ -19,6 +19,7 @@ package org.infernalstudios.miningmaster.init;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
@@ -28,7 +29,7 @@ import java.util.function.Supplier;
 public class MMContainerTypes {
     public static final DeferredRegister<MenuType<?>> CONTAINER_TYPES = DeferredRegister.create(Registries.MENU, MiningMaster.MOD_ID);
 
-    public static final Supplier<MenuType<GemForgeContainer>> GEM_FORGE_CONTAINER = CONTAINER_TYPES.register("gem_forge_container", () -> IForgeMenuType.create(((windowId, inv, data) -> new GemForgeContainer(windowId, inv))));
+    public static final Supplier<MenuType<GemForgeContainer>> GEM_FORGE_CONTAINER = CONTAINER_TYPES.register("gem_forge_container", () -> IMenuTypeExtension.create(((windowId, inv, data) -> new GemForgeContainer(windowId, inv))));
 
     public static void register(IEventBus eventBus) {
         CONTAINER_TYPES.register(eventBus);

@@ -16,12 +16,13 @@
 
 package org.infernalstudios.miningmaster.init;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -29,21 +30,21 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import org.infernalstudios.miningmaster.MiningMaster;
 
 import javax.annotation.Nonnull;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class MMLootModifiers {
-    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MiningMaster.MOD_ID);
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MiningMaster.MOD_ID);
 
-    public static final RegistryObject<Codec<SmeltingEnchantmentLootModifier>> SMELTING_ENCHANTMENT_LOOT_MODIFIER = LOOT_MODIFIERS.register("smelting_enchantment_loot_modifier", () -> SmeltingEnchantmentLootModifier.CODEC);
-    public static final RegistryObject<Codec<StonebreakerEnchantmentLootModifier>> STONEBREAKER_ENCHANTMENT_LOOT_MODIFIER = LOOT_MODIFIERS.register("stonebreaker_enchantment_loot_modifier", () -> StonebreakerEnchantmentLootModifier.CODEC);
+    public static final Supplier<MapCodec<SmeltingEnchantmentLootModifier>> SMELTING_ENCHANTMENT_LOOT_MODIFIER = LOOT_MODIFIERS.register("smelting_enchantment_loot_modifier", () -> SmeltingEnchantmentLootModifier.CODEC);
+    public static final Supplier<MapCodec<StonebreakerEnchantmentLootModifier>> STONEBREAKER_ENCHANTMENT_LOOT_MODIFIER = LOOT_MODIFIERS.register("stonebreaker_enchantment_loot_modifier", () -> StonebreakerEnchantmentLootModifier.CODEC);
 
-    private static class SmeltingEnchantmentLootModifier extends LootModifier {
-        public static final Codec<SmeltingEnchantmentLootModifier> CODEC = RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, SmeltingEnchantmentLootModifier::new));
+    public static class SmeltingEnchantmentLootModifier extends LootModifier {
+        public static final MapCodec<SmeltingEnchantmentLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, SmeltingEnchantmentLootModifier::new));
 
         /**
          * Constructs a LootModifier.
@@ -57,15 +58,14 @@ public class MMLootModifiers {
         @Nonnull
         @Override
         protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-            for (ItemStack item : generatedLoot) {
-                Optional<SmeltingRecipe> optional = context.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(item), context.getLevel());
+            for (int i = 0; i < generatedLoot.size(); ++i) {
+                ItemStack item = generatedLoot.get(i);
+                Optional<RecipeHolder<SmeltingRecipe>> optional = context.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(item), context.getLevel());
                 if (optional.isPresent()) {
-                    ItemStack itemstack = optional.get().getResultItem(context.getLevel().registryAccess());
+                    ItemStack itemstack = optional.get().value().getResultItem(context.getLevel().registryAccess());
                     if (!itemstack.isEmpty()) {
-                        ItemStack itemstack1 = itemstack.copy();
-                        itemstack1.setCount(item.getCount() * itemstack.getCount()); //Forge: Support smelting returning multiple
-                        generatedLoot.add(itemstack1);
-                        generatedLoot.remove(item);
+                        // Replace in place so each original drop is smelted exactly once.
+                        generatedLoot.set(i, itemstack.copyWithCount(item.getCount() * itemstack.getCount()));
                     }
                 }
             }
@@ -74,13 +74,13 @@ public class MMLootModifiers {
 
 
         @Override
-        public Codec<? extends IGlobalLootModifier> codec() {
+        public MapCodec<? extends IGlobalLootModifier> codec() {
             return CODEC;
         }
     }
 
-    private static class StonebreakerEnchantmentLootModifier extends LootModifier {
-        public static final Codec<StonebreakerEnchantmentLootModifier> CODEC = RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, StonebreakerEnchantmentLootModifier::new));
+    public static class StonebreakerEnchantmentLootModifier extends LootModifier {
+        public static final MapCodec<StonebreakerEnchantmentLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, StonebreakerEnchantmentLootModifier::new));
 
         /**
          * Constructs a LootModifier.
@@ -99,7 +99,7 @@ public class MMLootModifiers {
         }
 
         @Override
-        public Codec<? extends IGlobalLootModifier> codec() {
+        public MapCodec<? extends IGlobalLootModifier> codec() {
             return CODEC;
         }
     }
