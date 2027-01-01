@@ -19,6 +19,8 @@ package org.infernalstudios.miningmaster.tileentities;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,19 +31,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.RecipeHolder;
+import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.capabilities.Capability;
-import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
-import net.neoforged.neoforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.blocks.GemForgeBlock;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
@@ -50,19 +54,36 @@ import org.infernalstudios.miningmaster.init.MMSounds;
 import org.infernalstudios.miningmaster.init.MMTags;
 import org.infernalstudios.miningmaster.init.MMTileEntityTypes;
 import org.infernalstudios.miningmaster.recipes.ForgingRecipe;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 
-public class GemForgeTileEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeHolder, StackedContentsCompatible {
+@EventBusSubscriber(modid = MiningMaster.MOD_ID)
+public class GemForgeTileEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible {
     @Nullable
     protected Component customName;
-    private final ItemStackHandler inventory = new ItemStackHandler(10){
+    private final ForgeInventory inventory = new ForgeInventory();
+    private final RecipeWrapper recipeInput = new RecipeWrapper(this.inventory);
+
+    private class ForgeInventory extends ItemStackHandler {
+        private ForgeInventory() {
+            super(10);
+        }
+
+        private NonNullList<ItemStack> getItems() {
+            return this.stacks;
+        }
+
+        private void setItems(NonNullList<ItemStack> items) {
+            this.stacks = items;
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             super.onContentsChanged(slot);
             setChanged();
         }
-    };
+    }
 
     private final Object2IntOpenHashMap<ResourceLocation> recipes = new Object2IntOpenHashMap<>();
     private int forgeTime = 0;
@@ -116,6 +137,16 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         super(MMTileEntityTypes.GEM_FORGE_TILE_ENTITY.get(), pos, state);
     }
 
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return this.inventory.getItems();
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.inventory.setItems(items);
+    }
+
     public static void tickForge(Level level, BlockPos pos, BlockState state, GemForgeTileEntity gemForge) {
         boolean flag = gemForge.isForging();
         boolean flag1 = false;
@@ -124,7 +155,8 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         }
 
         if (!level.isClientSide) {
-            ForgingRecipe recipe = level.getRecipeManager().getRecipeFor(MMRecipes.FORGING_RECIPE_TYPE, gemForge, level).orElse(null);
+            RecipeHolder<ForgingRecipe> holder = level.getRecipeManager().getRecipeFor(MMRecipes.FORGING_RECIPE_TYPE, gemForge.recipeInput, level).orElse(null);
+            ForgingRecipe recipe = holder != null ? holder.value() : null;
             gemForge.recipeValid = gemForge.canForge(recipe);
             if (gemForge.recipeValid) gemForge.forgeTimeTotal = recipe.duration();
             else gemForge.forgeTimeTotal = 300;
@@ -139,7 +171,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
 
                 if (gemForge.forgeTime >= gemForge.forgeTimeTotal) {
                     gemForge.forgeTime = 0;
-                    gemForge.forge(recipe);
+                    gemForge.forge(holder);
                     flag1 = true;
                 }
             } else {
@@ -162,30 +194,29 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         return this.forgeTime > 0;
     }
 
-    @Override
-    public void setCustomName(Component name) {
+    public void setCustomName(@org.jetbrains.annotations.Nullable Component name) {
         this.customName = name;
     }
 
     @Override
-    public void load(CompoundTag nbt) {
-        super.load(nbt);
-        inventory.deserializeNBT(nbt.getCompound("inv"));
+    public void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider registries) {
+        super.loadAdditional(nbt, registries);
+        inventory.deserializeNBT(registries, nbt.getCompound("inv"));
         CompoundTag compoundnbt = nbt.getCompound("RecipesUsed");
 
         this.forgeActive = nbt.getBoolean("ForgeActive");
         this.recipeValid = nbt.getBoolean("RecipeValid");
 
         for(String s : compoundnbt.getAllKeys()) {
-            this.recipes.put(ResourceLocation.fromNamespaceAndPath(s), compoundnbt.getInt(s));
+            this.recipes.put(ResourceLocation.parse(s), compoundnbt.getInt(s));
         }
 
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound) {
-        super.saveAdditional(compound);
-        compound.put("inv", inventory.serializeNBT());
+    public void saveAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider registries) {
+        super.saveAdditional(compound, registries);
+        compound.put("inv", inventory.serializeNBT(registries));
         CompoundTag compoundnbt = new CompoundTag();
         this.recipes.forEach((recipeId, craftedAmount) -> {
             compoundnbt.putInt(recipeId.toString(), craftedAmount);
@@ -195,22 +226,22 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         compound.putBoolean("RecipeValid", this.recipeValid);
     }
 
-    protected AbstractContainerMenu createMenu(int id, Inventory inv) {
+    protected @NotNull AbstractContainerMenu createMenu(int id, Inventory inv) {
         return new GemForgeContainer(id, inv, this.inventory, this.forgeData);
     }
 
-    public Component getDisplayName() {
-        return this.customName != null ? this.customName : Component.translatable(MiningMaster.MOD_ID + ':' + "container.gem_forge");
+    public @NotNull Component getDisplayName() {
+        return this.customName != null ? this.customName : super.getDisplayName();
     }
 
     @Override
-    protected Component getDefaultName() {
-        return null;
+    protected @NotNull Component getDefaultName() {
+        return Component.translatable(MiningMaster.MOD_ID + ':' + "container.gem_forge");
     }
 
     protected boolean canForge(@Nullable ForgingRecipe recipeIn) {
         if (recipeIn != null) {
-            ItemStack result = recipeIn.assemble(this, this.level.registryAccess());
+            ItemStack result = recipeIn.assemble(this.recipeInput, this.level.registryAccess());
 
             return !result.isEmpty();
         } else {
@@ -218,14 +249,15 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
-    private void forge(@Nullable ForgingRecipe recipe) {
+    private void forge(@Nullable RecipeHolder<ForgingRecipe> holder) {
+        ForgingRecipe recipe = holder != null ? holder.value() : null;
         if (recipe != null && this.canForge(recipe)) {
-            ItemStack result = recipe.assemble(this, this.level.registryAccess());
+            ItemStack result = recipe.assemble(this.recipeInput, this.level.registryAccess());
 
             this.inventory.setStackInSlot(9, result.copy());
 
             if (!this.level.isClientSide) {
-                this.setRecipeUsed(recipe);
+                this.setRecipeUsed(holder);
             }
 
             for(int i = 0; i < 9; ++i) {
@@ -241,7 +273,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
     }
 
     @Override
-    public int[] getSlotsForFace(Direction side) {
+    public int @NotNull [] getSlotsForFace(@NotNull Direction side) {
         if (side == Direction.DOWN) {
             return SLOTS_DOWN;
         } else {
@@ -254,11 +286,11 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         return 1;
     }
 
-    public boolean canPlaceItemThroughFace(int index, ItemStack itemStackIn, @Nullable Direction direction) {
+    public boolean canPlaceItemThroughFace(int index, @NotNull ItemStack itemStackIn, @Nullable Direction direction) {
         return this.canPlaceItem(index, itemStackIn);
     }
 
-    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, @NotNull Direction direction) {
         return !stack.is(MMTags.Items.GEMS) && !stack.is(MMTags.Items.CATALYSTS);
     }
 
@@ -277,24 +309,24 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
     }
 
     // Returns the stack in the given slot.
-    public ItemStack getItem(int index) {
+    public @NotNull ItemStack getItem(int index) {
         return this.inventory.getStackInSlot(index);
     }
 
     // Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-    public ItemStack removeItem(int index, int count) {
+    public @NotNull ItemStack removeItem(int index, int count) {
         return !this.inventory.getStackInSlot(index).isEmpty() && count > 0 ? this.inventory.getStackInSlot(index).split(count) : ItemStack.EMPTY;
     }
 
     // Removes a stack from the given slot and returns it.
-    public ItemStack removeItemNoUpdate(int index) {
+    public @NotNull ItemStack removeItemNoUpdate(int index) {
         ItemStack itemStack = this.inventory.getStackInSlot(index);
         this.inventory.setStackInSlot(index, ItemStack.EMPTY);
         return itemStack;
     }
 
     // Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-    public void setItem(int index, ItemStack stack) {
+    public void setItem(int index, @NotNull ItemStack stack) {
         this.inventory.setStackInSlot(index, stack);
         if (stack.getCount() > this.getMaxStackSize()) {
             stack.setCount(this.getMaxStackSize());
@@ -302,7 +334,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         this.setChanged();
     }
 
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NotNull Player player) {
         if (this.level.getBlockEntity(this.worldPosition) != this) {
             System.out.println(false);
             return false;
@@ -312,7 +344,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
-    public boolean canPlaceItem(int index, ItemStack stack) {
+    public boolean canPlaceItem(int index, @NotNull ItemStack stack) {
         if (recipeValid) {
             return false;
         } else if (index < 9) {
@@ -330,15 +362,15 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
-    public void setRecipeUsed(@Nullable Recipe<?> recipe) {
+    public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
         if (recipe != null) {
-            ResourceLocation resourcelocation = recipe.getId();
+            ResourceLocation resourcelocation = recipe.id();
             this.recipes.addTo(resourcelocation, 1);
         }
     }
 
     @Nullable
-    public Recipe<?> getRecipeUsed() {
+    public RecipeHolder<?> getRecipeUsed() {
         return null;
     }
 
@@ -348,26 +380,26 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         }
     }
 
-    LazyOptional<? extends IItemHandler>[] handlers =
-            SidedInvWrapper.create(this, Direction.UP, Direction.DOWN, Direction.NORTH);
+    private final IItemHandler[] handlers = {
+            new SidedInvWrapper(this, Direction.UP),
+            new SidedInvWrapper(this, Direction.DOWN),
+            new SidedInvWrapper(this, Direction.NORTH)
+    };
 
-    @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction facing) {
-        if (!this.remove && facing != null && capability == ForgeCapabilities.ITEM_HANDLER) {
-            if (facing == Direction.UP)
-                return handlers[0].cast();
-            else if (facing == Direction.DOWN)
-                return handlers[1].cast();
-            else
-                return handlers[2].cast();
-        }
-        return super.getCapability(capability, facing);
+    @Nullable
+    private IItemHandler getItemHandler(@Nullable Direction facing) {
+        if (this.isRemoved() || facing == null) return null;
+        if (facing == Direction.UP) return handlers[0];
+        if (facing == Direction.DOWN) return handlers[1];
+        return handlers[2];
     }
 
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        for (int x = 0; x < handlers.length; x++)
-            handlers[x].invalidate();
+    @SubscribeEvent
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                MMTileEntityTypes.GEM_FORGE_TILE_ENTITY.get(),
+                GemForgeTileEntity::getItemHandler
+        );
     }
 }
