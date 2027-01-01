@@ -16,23 +16,43 @@
 
 package org.infernalstudios.miningmaster.recipes;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.neoforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.MiningMaster;
 
-public interface IForgingRecipe extends Recipe<Container> {
+public interface IForgingRecipe extends Recipe<RecipeInput> {
     ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "forging");
 
     @Override
     default RecipeType<?> getType() {
-        return ForgeRegistries.RECIPE_TYPES.getValue(TYPE_ID);
+        return BuiltInRegistries.RECIPE_TYPE.getOptional(TYPE_ID).orElseThrow(() -> new IllegalStateException("Missing recipe type " + TYPE_ID));
     }
 
     @Override
-    default boolean canCraftInDimensions(int width, int height) {return true;}
+    default boolean canCraftInDimensions(int width, int height) {
+        return true;
+    }
+
+    @Override
+    default boolean isIncomplete() {
+        var ingredients = getIngredients();
+        if (ingredients.size() < 2 || ingredients.size() > 10) {
+            return true;
+        }
+        for (int i = 0; i < ingredients.size(); i++) {
+            var ingredient = ingredients.get(i);
+            if (i == ingredients.size() - 1 && ingredient.isEmpty()) {
+                continue;
+            }
+            if (ingredient.hasNoItems()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @Override
     default boolean isSpecial() {

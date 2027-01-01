@@ -16,106 +16,66 @@
 
 package org.infernalstudios.miningmaster.recipes;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
-import net.minecraft.world.item.Item;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.init.MMRecipes;
 import org.infernalstudios.miningmaster.init.MMTags;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.Map;
+public record GemSmithingRecipe(Ingredient blacklist, ItemStack gem, HolderSet<Enchantment> enchantments) implements SmithingRecipe {
 
-public class GemSmithingRecipe implements SmithingRecipe {
-    private final Ingredient blacklist;
-    private final ItemStack gem;
-    private final NonNullList<Enchantment> enchantments;
-    private final ResourceLocation recipeId;
+    @Override
+    public boolean matches(@NotNull SmithingRecipeInput input, @NotNull Level level) {
+        return findUpgrade(input) != null;
+    }
 
-    public GemSmithingRecipe(ResourceLocation recipeId, Ingredient blacklist, ItemStack gem, NonNullList<Enchantment> enchantments) {
-        this.recipeId = recipeId;
-        this.blacklist = blacklist;
-        this.gem = gem;
-        this.enchantments = enchantments;
+    private Holder<Enchantment> findUpgrade(SmithingRecipeInput input) {
+        ItemStack base = input.base();
+        if (!input.template().isEmpty() || !isBaseIngredient(base) || !ItemStack.isSameItem(gem, input.addition())) {
+            return null;
+        }
+
+        ItemEnchantments existing = EnchantmentHelper.getEnchantmentsForCrafting(base);
+        candidates:
+        for (Holder<Enchantment> candidate : enchantments) {
+            if (!base.supportsEnchantment(candidate)) continue;
+            for (Holder<Enchantment> other : existing.keySet()) {
+                if (!candidate.equals(other) && !Enchantment.areCompatible(candidate, other)) continue candidates;
+            }
+            return existing.getLevel(candidate) < candidate.value().getMaxLevel() ? candidate : null;
+        }
+        return null;
     }
 
     @Override
-    public boolean matches(Container inv, Level worldIn) {
-        return !this.blacklist.test(inv.getItem(1)) && ItemStack.isSameItem(this.gem, inv.getItem(2)) && assemble(inv, worldIn.registryAccess()) != null;
-    }
-
-    @Override
-    public ItemStack assemble(Container inv, RegistryAccess registryAccess) {
-        ItemStack templateSlot = inv.getItem(0).copy();
-        ItemStack itemstack = inv.getItem(1).copy();
-        CompoundTag compoundnbt = inv.getItem(1).getTag();
-
-        if (itemstack.is(Items.AIR)) return null;
-
-        if (compoundnbt != null) {
-            itemstack.setTag(compoundnbt.copy());
+    public @NotNull ItemStack assemble(@NotNull SmithingRecipeInput input, HolderLookup.@NotNull Provider registries) {
+        Holder<Enchantment> upgrade = findUpgrade(input);
+        if (upgrade == null) {
+            return ItemStack.EMPTY;
         }
 
-        boolean itemEnchanted = false;
-
-        outerLoop:
-        for (Enchantment enchantment : enchantments) {
-            if (enchantment.canEnchant(itemstack) && areEnchantsCompatible(itemstack, enchantment)) {
-                ListTag nbtList = itemstack.getEnchantmentTags();
-
-                for (int i = 0; i < nbtList.size(); i++) {
-                    CompoundTag idTag = nbtList.getCompound(i);
-
-                    if (idTag.getString("id").equals(ForgeRegistries.ENCHANTMENTS.getKey(enchantment).toString())) {
-                        int targetLevel = idTag.getInt("lvl") + 1;
-                        if (targetLevel > enchantment.getMaxLevel()) {
-                            break outerLoop;
-                        }
-                        itemEnchanted = true;
-                        nbtList.remove(i);
-                        itemstack.enchant(enchantment, targetLevel);
-                        break outerLoop;
-                    }
-                }
-
-                itemEnchanted = true;
-                itemstack.enchant(enchantment, 1);
-                break;
-            }
-        }
-        return itemEnchanted ? itemstack : null;
-    }
-
-    private boolean areEnchantsCompatible(ItemStack itemStack, Enchantment enchant) {
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
-        for (Enchantment e : map.keySet()) {
-            if (enchant != e && !enchant.isCompatibleWith(e)) {
-                return false;
-            }
-        }
-
-        return true;
+        ItemStack result = input.base().copyWithCount(1);
+        EnchantmentHelper.updateEnchantments(result, current -> current.set(upgrade, current.getLevel(upgrade) + 1));
+        return result;
     }
 
     @Override
@@ -124,38 +84,33 @@ public class GemSmithingRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider registries) {
         return ItemStack.EMPTY;
     }
 
     @Override
     public boolean isTemplateIngredient(ItemStack stack) {
-        return stack.is(Items.AIR);
+        return stack.isEmpty();
     }
 
     @Override
     public boolean isBaseIngredient(ItemStack stack) {
-        return !stack.is(MMTags.Items.GEM_ENCHANTING_BLACKLIST);
+        return !stack.isEmpty() && EnchantmentHelper.canStoreEnchantments(stack) && !stack.is(MMTags.Items.GEM_ENCHANTING_BLACKLIST) && !blacklist.test(stack);
     }
 
     @Override
     public boolean isAdditionIngredient(ItemStack stack) {
-        return stack.is(MMTags.Items.GEMS);
+        return stack.is(MMTags.Items.GEMS) && ItemStack.isSameItem(gem, stack);
     }
 
     @Override
-    public ResourceLocation getId() {
-        return this.recipeId;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<?> getSerializer() {
         return MMRecipes.GEM_SMITHING_RECIPE.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return RecipeType.SMITHING;
+    public boolean isIncomplete() {
+        return gem.isEmpty() || enchantments.size() == 0;
     }
 
     @Override
@@ -163,87 +118,23 @@ public class GemSmithingRecipe implements SmithingRecipe {
         return true;
     }
 
-    public static ItemStack deserializeItem(JsonObject object) {
-        String s = GsonHelper.getAsString(object, "item");
-        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(s));
-        if (item == null) {
-            throw new JsonSyntaxException("Unknown item '" + s + "'");
-        }
-        if (object.has("data")) {
-            throw new JsonParseException("Disallowed data tag found");
-        } else {
-            int i = GsonHelper.getAsInt(object, "count", 1);
-            return net.neoforged.neoforge.common.crafting.CraftingHelper.getItemStack(object, true);
-        }
-    }
-
     public static class GemSmithingRecipeSerializer implements RecipeSerializer<GemSmithingRecipe> {
+        private static final Codec<ItemStack> GEM = Codec.withAlternative(ItemStack.CODEC, ItemStack.SIMPLE_ITEM_CODEC.fieldOf("item").codec());
 
-        private static NonNullList<Enchantment> readEnchantments(JsonArray enchantmentArray) {
-            NonNullList<Enchantment> enchantments = NonNullList.create();
+        private static final Codec<HolderSet<Enchantment>> ENCHANTMENTS = RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).validate(set -> set.unwrapKey().isEmpty() && set.size() == 0 ? DataResult.error(() -> "No enchantments for smithing recipe") : DataResult.success(set));
 
-            for(int i = 0; i < enchantmentArray.size(); ++i) {
-                Enchantment enchantment = parseEnchantment(enchantmentArray.get(i));
-                enchantments.add(enchantment);
-            }
+        public static final MapCodec<GemSmithingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Ingredient.CODEC.fieldOf("blacklist").forGetter(recipe -> recipe.blacklist), GEM.fieldOf("gem").forGetter(recipe -> recipe.gem), ENCHANTMENTS.fieldOf("enchantments").forGetter(recipe -> recipe.enchantments)).apply(instance, GemSmithingRecipe::new));
 
-            return enchantments;
-        }
+        public static final StreamCodec<RegistryFriendlyByteBuf, GemSmithingRecipe> STREAM_CODEC = StreamCodec.composite(Ingredient.CONTENTS_STREAM_CODEC, recipe -> recipe.blacklist, ItemStack.STREAM_CODEC, recipe -> recipe.gem, ByteBufCodecs.holderSet(Registries.ENCHANTMENT), recipe -> recipe.enchantments, GemSmithingRecipe::new);
 
-        private static Enchantment parseEnchantment(JsonElement element) {
-            if (element.isJsonArray()) {
-                throw new JsonSyntaxException("Expected object to be a single Enchantment");
-            }
-            Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(ResourceLocation.tryParse(GsonHelper.convertToString(element, "enchantment")));
-
-            if (enchantment == null) {
-                throw new JsonSyntaxException("No valid Enchantment name supplied");
-            }
-
-            return enchantment;
+        @Override
+        public @NotNull MapCodec<GemSmithingRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public GemSmithingRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
-            Ingredient ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "blacklist"));
-            ItemStack gem = GemSmithingRecipe.deserializeItem(GsonHelper.getAsJsonObject(json, "gem"));
-            NonNullList<Enchantment> enchantmentList = readEnchantments(GsonHelper.getAsJsonArray(json, "enchantments"));
-
-            if (enchantmentList.isEmpty()) {
-                throw new JsonParseException("No enchantments for smithing recipe");
-            }
-
-            return new GemSmithingRecipe(recipeId, ingredient, gem, enchantmentList);
-        }
-
-        @Nullable
-        @Override
-        public GemSmithingRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Ingredient ingredient = Ingredient.fromNetwork(buffer);
-            ItemStack gem = buffer.readItem();
-
-            int k = buffer.readVarInt();
-            NonNullList<Enchantment> enchantmentList = NonNullList.create();
-
-            for (int j = 0; j < k; j++) {
-                Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(buffer.readResourceLocation());
-                if (enchantment != null) {
-                    enchantmentList.add(enchantment);
-                }
-            }
-
-            return new GemSmithingRecipe(recipeId, ingredient, gem, enchantmentList);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, GemSmithingRecipe recipe) {
-            recipe.blacklist.toNetwork(buffer);
-            buffer.writeItem(recipe.gem);
-
-            buffer.writeVarInt(recipe.enchantments.size());
-            for(Enchantment enchantment : recipe.enchantments) {
-                buffer.writeResourceLocation(ForgeRegistries.ENCHANTMENTS.getKey(enchantment));
-            }
+        public @NotNull StreamCodec<RegistryFriendlyByteBuf, GemSmithingRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 }

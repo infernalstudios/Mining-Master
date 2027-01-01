@@ -16,39 +16,32 @@
 
 package org.infernalstudios.miningmaster.recipes;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
 import net.neoforged.neoforge.common.util.RecipeMatcher;
-import net.neoforged.neoforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.init.MMRecipes;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonNullList<Ingredient> recipeGems,
-                            NonNullList<Pair<Enchantment, Integer>> enchantments,
-                            ItemStack result, int duration) implements IForgingRecipe {
+public record ForgingRecipe(Ingredient catalyst, NonNullList<Ingredient> recipeGems, List<ForgingEnchantment> enchantments, ItemStack result, int duration) implements IForgingRecipe {
 
-    public boolean matches(Container inv, Level worldIn) {
+    public boolean matches(RecipeInput inv, Level worldIn) {
         boolean catalystMatches = this.catalyst.test(inv.getItem(9));
 
         List<ItemStack> inputs = new ArrayList<>();
@@ -68,34 +61,31 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
     public ItemStack getDefaultedOutput() {
         ItemStack itemstack = this.result.copy();
 
-        for (Pair<Enchantment, Integer> enchantment : this.enchantments) {
-            itemstack.enchant(enchantment.getFirst(), enchantment.getSecond());
-        }
-
-        return itemstack;
-    }
-
-    @Override
-    public ItemStack assemble(Container inv, RegistryAccess access) {
-        ItemStack itemstack = this.result.copy();
-        CompoundTag newTag = itemstack.getOrCreateTag();
-        CompoundTag originalTag = inv.getItem(0).getTag();
-        if (originalTag != null) {
-            for (String key : originalTag.getAllKeys()) {
-                if (!newTag.contains(key)) newTag.put(key, originalTag.get(key));
+        for (ForgingEnchantment entry : this.enchantments) {
+            for (Holder<Enchantment> enchantment : entry.enchantments()) {
+                itemstack.enchant(enchantment, entry.level());
             }
         }
-        itemstack.setTag(newTag);
 
-        for (Pair<Enchantment, Integer> enchantment : this.enchantments) {
-            itemstack.enchant(enchantment.getFirst(), enchantment.getSecond());
+        return itemstack;
+    }
+
+    @Override
+    public @NotNull ItemStack assemble(RecipeInput inv, HolderLookup.@NotNull Provider provider) {
+        ItemStack itemstack = inv.getItem(0).transmuteCopy(result().getItem());
+        itemstack.applyComponents(result().getComponentsPatch());
+
+        for (ForgingEnchantment entry : this.enchantments) {
+            for (Holder<Enchantment> enchantment : entry.enchantments()) {
+                itemstack.enchant(enchantment, entry.level());
+            }
         }
 
         return itemstack;
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider provider) {
         return this.result;
     }
 
@@ -108,17 +98,8 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
     }
 
     @Override
-    public ResourceLocation getId() {
-        return this.recipeId;
-    }
-
-    @Override
     public RecipeSerializer<?> getSerializer() {
         return MMRecipes.FORGING_RECIPE.get();
-    }
-
-    public static ItemStack deserializeItem(JsonObject object) {
-        return CraftingHelper.getItemStack(object, true, true);
     }
 
     public static class ForgingRecipeType implements RecipeType<ForgingRecipe> {
@@ -128,127 +109,31 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
         }
     }
 
-    public static class ForgingRecipeSerializer implements RecipeSerializer<ForgingRecipe> {
+    public static class ForgingRecipeSerializer
+            implements RecipeSerializer<ForgingRecipe> {
+
+        private static final Codec<NonNullList<Ingredient>> GEMS_CODEC = Ingredient.CODEC_NONEMPTY.listOf(1, 9).xmap(ingredients -> {
+                            NonNullList<Ingredient> gems = NonNullList.create();
+                            gems.addAll(ingredients);
+                            return gems;
+                        }, gems -> gems);
+
+        public static final MapCodec<ForgingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Ingredient.CODEC_NONEMPTY.optionalFieldOf("catalyst", Ingredient.EMPTY).forGetter(recipe -> recipe.catalyst), GEMS_CODEC.fieldOf("gems").forGetter(recipe -> recipe.recipeGems), ForgingEnchantment.CODEC.listOf().optionalFieldOf("enchantments", List.of()).forGetter(recipe -> recipe.enchantments), ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.result), Codec.INT.optionalFieldOf("duration", 300).forGetter(recipe -> recipe.duration)).apply(instance, ForgingRecipe::new));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC.codec());
 
         @Override
-        public ForgingRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
-            NonNullList<Ingredient> gemList = readIngredients(GsonHelper.getAsJsonArray(json, "gems"));
-            NonNullList<Pair<Enchantment, Integer>> enchantmentList = NonNullList.create();
-
-            if (json.has("enchantments")) {
-                enchantmentList = readEnchantments(GsonHelper.getAsJsonArray(json, "enchantments"));
-            }
-
-            if (gemList.isEmpty()) {
-                throw new JsonParseException("No gems for forging recipe");
-            } else if (gemList.size() > 9) {
-                throw new JsonParseException("Too many gems for forging recipe the max is 9");
-            } else {
-                Ingredient catalyst = Ingredient.EMPTY;
-
-                ItemStack result = ForgingRecipe.deserializeItem(GsonHelper.getAsJsonObject(json, "result"));
-
-                if (json.has("catalyst")) {
-                    catalyst = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "catalyst"));
-                }
-
-                int duration;
-                if (json.has("duration")) duration = GsonHelper.getAsInt(json, "duration");
-                else duration = 300;
-
-                return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result, duration);
-            }
-        }
-
-        private static NonNullList<Ingredient> readIngredients(JsonArray ingredientArray) {
-            NonNullList<Ingredient> nonnulllist = NonNullList.create();
-
-            for (int i = 0; i < ingredientArray.size(); ++i) {
-                Ingredient ingredient = Ingredient.fromJson(ingredientArray.get(i));
-                if (!ingredient.isEmpty()) {
-                    nonnulllist.add(ingredient);
-                }
-            }
-
-            return nonnulllist;
-        }
-
-        private static NonNullList<Pair<Enchantment, Integer>> readEnchantments(JsonArray enchantmentArray) {
-            NonNullList<Pair<Enchantment, Integer>> enchantments = NonNullList.create();
-
-            for (int i = 0; i < enchantmentArray.size(); ++i) {
-                Enchantment enchantment = parseEnchantment(GsonHelper.convertToJsonObject(enchantmentArray.get(i), "enchantment"));
-                int lvl = parseEnchantmentLevel(GsonHelper.convertToJsonObject(enchantmentArray.get(i), "lvl"));
-
-                enchantments.add(new Pair<>(enchantment, lvl));
-            }
-
-            return enchantments;
-        }
-
-        private static Enchantment parseEnchantment(JsonObject object) {
-            if (object.isJsonArray()) {
-                throw new JsonSyntaxException("Expected object to be a single Enchantment");
-            }
-            Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(ResourceLocation.fromNamespaceAndPath(GsonHelper.getAsString(object, "enchantment")));
-
-            if (enchantment == null) {
-                throw new JsonSyntaxException("No valid Enchantment name supplied");
-            }
-
-            return enchantment;
-        }
-
-        private static int parseEnchantmentLevel(JsonObject object) {
-            if (object.isJsonArray()) {
-                throw new JsonSyntaxException("Expected object to be a single integer");
-            }
-            return GsonHelper.getAsInt(object, "lvl");
-        }
-
-        @Nullable
-        @Override
-        public ForgingRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Ingredient catalyst = Ingredient.fromNetwork(buffer);
-            int i = buffer.readVarInt();
-            NonNullList<Ingredient> gemList = NonNullList.withSize(i, Ingredient.EMPTY);
-
-            for (int j = 0; j < gemList.size(); j++) {
-                gemList.set(j, Ingredient.fromNetwork(buffer));
-            }
-
-            int k = buffer.readVarInt();
-            NonNullList<Pair<Enchantment, Integer>> enchantmentList = NonNullList.create();
-
-            for (int j = 0; j < k; j++) {
-                Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(buffer.readResourceLocation());
-                if (enchantment != null) {
-                    enchantmentList.add(new Pair<>(enchantment, buffer.readVarInt()));
-                }
-            }
-
-            ItemStack result = buffer.readItem();
-            int duration = buffer.readInt();
-            return new ForgingRecipe(recipeId, catalyst, gemList, enchantmentList, result, duration);
+        public @NotNull MapCodec<ForgingRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public void toNetwork(FriendlyByteBuf buffer, ForgingRecipe recipe) {
-            recipe.catalyst.toNetwork(buffer);
-            buffer.writeVarInt(recipe.recipeGems.size());
-
-            for (Ingredient ingredient : recipe.recipeGems) {
-                ingredient.toNetwork(buffer);
-            }
-
-            buffer.writeVarInt(recipe.enchantments.size());
-            for (Pair<Enchantment, Integer> enchantment : recipe.enchantments) {
-                buffer.writeResourceLocation(ForgeRegistries.ENCHANTMENTS.getKey(enchantment.getFirst()));
-                buffer.writeVarInt(enchantment.getSecond());
-            }
-
-            buffer.writeItem(recipe.result);
-            buffer.writeInt(recipe.duration);
+        public @NotNull StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
+    }
+
+    public record ForgingEnchantment(HolderSet<Enchantment> enchantments, int level) {
+        public static final Codec<ForgingEnchantment> CODEC = RecordCodecBuilder.create(instance -> instance.group(RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).fieldOf("enchantment").forGetter(ForgingEnchantment::enchantments), Codec.INT.fieldOf("lvl").forGetter(ForgingEnchantment::level)).apply(instance, ForgingEnchantment::new));
     }
 }

@@ -16,25 +16,26 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.recipes.ForgingRecipe;
 import org.infernalstudios.miningmaster.recipes.GemSmithingRecipe;
 
-public class MMRecipes {
-    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, MiningMaster.MOD_ID);
+import java.util.function.Supplier;
 
-    public static final RegistryObject<RecipeSerializer<GemSmithingRecipe>> GEM_SMITHING_RECIPE = RECIPE_SERIALIZERS.register("gem_smithing_recipe", GemSmithingRecipe.GemSmithingRecipeSerializer::new);
-    public static final RegistryObject<RecipeSerializer<ForgingRecipe>> FORGING_RECIPE = RECIPE_SERIALIZERS.register("forging_recipe", ForgingRecipe.ForgingRecipeSerializer::new);
+public class MMRecipes {
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(BuiltInRegistries.RECIPE_SERIALIZER, MiningMaster.MOD_ID);
+
+    public static final Supplier<RecipeSerializer<GemSmithingRecipe>> GEM_SMITHING_RECIPE = RECIPE_SERIALIZERS.register("gem_smithing_recipe", GemSmithingRecipe.GemSmithingRecipeSerializer::new);
+    public static final Supplier<RecipeSerializer<ForgingRecipe>> FORGING_RECIPE = RECIPE_SERIALIZERS.register("forging_recipe", ForgingRecipe.ForgingRecipeSerializer::new);
 
     public static RecipeType<ForgingRecipe> FORGING_RECIPE_TYPE = new ForgingRecipe.ForgingRecipeType();
-    public static RecipeBookType GEM_FORGE = RecipeBookType.create("GEM_FORGE");
+    public static RecipeBookType GEM_FORGE = RecipeBookType.valueOf("GEM_FORGE");
 
     public static void register(IEventBus eventBus) {
         RECIPE_SERIALIZERS.register(eventBus);
