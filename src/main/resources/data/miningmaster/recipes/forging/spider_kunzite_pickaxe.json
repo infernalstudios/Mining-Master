@@ -1,0 +1,26 @@
+{
+  "type": "miningmaster:forging_recipe",
+  "gems": [
+    {
+      "item": "miningmaster:spider_kunzite"
+    },
+    {
+      "item": "miningmaster:spider_kunzite"
+    },
+    {
+      "item": "miningmaster:spider_kunzite"
+    }
+  ],
+  "catalyst": {
+    "item": "minecraft:diamond_pickaxe"
+  },
+  "result": {
+    "item": "miningmaster:spider_kunzite_pickaxe"
+  },
+  "enchantments": [
+    {
+      "enchantment": "minecraft:silk_touch",
+      "lvl": 1
+    }
+  ]
+}

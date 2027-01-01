@@ -1,0 +1,32 @@
+{
+  "type": "miningmaster:forging_recipe",
+  "gems": [
+    {
+      "item": "miningmaster:divine_beryl"
+    },
+    {
+      "item": "miningmaster:divine_beryl"
+    },
+    {
+      "item": "miningmaster:divine_beryl"
+    },
+    {
+      "item": "miningmaster:divine_beryl"
+    },
+    {
+      "item": "miningmaster:divine_beryl"
+    }
+  ],
+  "catalyst": {
+    "item": "minecraft:diamond_sword"
+  },
+  "result": {
+    "item": "miningmaster:divine_beryl_sword"
+  },
+  "enchantments": [
+    {
+      "enchantment": "minecraft:smite",
+      "lvl": 6
+    }
+  ]
+}
