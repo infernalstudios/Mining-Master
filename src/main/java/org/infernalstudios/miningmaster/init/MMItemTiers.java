@@ -16,25 +16,28 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
 
 import java.util.function.Supplier;
 
 public enum MMItemTiers implements Tier {
-    SUPRA(3, 1851, 9.0F, 3.5F, 15, () -> Ingredient.EMPTY),
-    ULTIMA(4, 2341, 10.5F, 4.5F, 20, () -> Ingredient.EMPTY);
+    SUPRA(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1851, 9.0F, 3.5F, 15, () -> Ingredient.EMPTY),
+    ULTIMA(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2341, 10.5F, 4.5F, 20, () -> Ingredient.EMPTY);
 
-    private final int harvestLevel;
+    private final TagKey<Block> incorrectBlocks;
     private final int maxUses;
     private final float efficiency;
     private final float attackDamage;
     private final int enchantability;
     private final LazyLoadedValue<Ingredient> repairMaterial;
 
-    MMItemTiers(int harvestLevelIn, int maxUsesIn, float efficiencyIn, float attackDamageIn, int enchantabilityIn, Supplier<Ingredient> repairMaterialIn) {
-        this.harvestLevel = harvestLevelIn;
+    MMItemTiers(TagKey<Block> incorrectBlocks, int maxUsesIn, float efficiencyIn, float attackDamageIn, int enchantabilityIn, Supplier<Ingredient> repairMaterialIn) {
+        this.incorrectBlocks = incorrectBlocks;
         this.maxUses = maxUsesIn;
         this.efficiency = efficiencyIn;
         this.attackDamage = attackDamageIn;
@@ -58,8 +61,8 @@ public enum MMItemTiers implements Tier {
     }
 
     @Override
-    public int getLevel() {
-        return this.harvestLevel;
+    public TagKey<Block> getIncorrectBlocksForDrops() {
+        return incorrectBlocks;
     }
 
     @Override
