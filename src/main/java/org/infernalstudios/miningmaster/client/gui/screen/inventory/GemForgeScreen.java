@@ -30,8 +30,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.client.gui.recipebook.GemForgeRecipeGui;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
@@ -41,8 +41,8 @@ import org.infernalstudios.miningmaster.network.UpdateGemForgePacket;
 
 @OnlyIn(Dist.CLIENT)
 public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> implements RecipeUpdateListener {
-    private static final ResourceLocation GUI_TEXTURE = new ResourceLocation(MiningMaster.MOD_ID, "textures/gui/container/gem_forge.png");
-    private static final ResourceLocation BUTTON_TEXTURE = new ResourceLocation(MiningMaster.MOD_ID, "textures/gui/recipe_button.png");
+    private static final ResourceLocation GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/container/gem_forge.png");
+    private static final ResourceLocation BUTTON_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/recipe_button.png");
     private boolean widthTooNarrowIn;
     public final RecipeBookComponent recipeGui;
 

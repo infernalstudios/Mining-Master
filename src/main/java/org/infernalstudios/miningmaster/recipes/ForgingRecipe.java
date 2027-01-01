@@ -35,9 +35,9 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.util.RecipeMatcher;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.util.RecipeMatcher;
+import net.neoforged.neoforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.init.MMRecipes;
 
 import javax.annotation.Nullable;
@@ -190,7 +190,7 @@ public record ForgingRecipe(ResourceLocation recipeId, Ingredient catalyst, NonN
             if (object.isJsonArray()) {
                 throw new JsonSyntaxException("Expected object to be a single Enchantment");
             }
-            Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(new ResourceLocation(GsonHelper.getAsString(object, "enchantment")));
+            Enchantment enchantment = ForgeRegistries.ENCHANTMENTS.getValue(ResourceLocation.fromNamespaceAndPath(GsonHelper.getAsString(object, "enchantment")));
 
             if (enchantment == null) {
                 throw new JsonSyntaxException("No valid Enchantment name supplied");

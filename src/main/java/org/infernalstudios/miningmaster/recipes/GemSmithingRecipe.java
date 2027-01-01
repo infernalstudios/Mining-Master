@@ -39,7 +39,7 @@ import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.init.MMRecipes;
 import org.infernalstudios.miningmaster.init.MMTags;
@@ -165,7 +165,7 @@ public class GemSmithingRecipe implements SmithingRecipe {
 
     public static ItemStack deserializeItem(JsonObject object) {
         String s = GsonHelper.getAsString(object, "item");
-        Item item = ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(s));
+        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(s));
         if (item == null) {
             throw new JsonSyntaxException("Unknown item '" + s + "'");
         }
@@ -173,7 +173,7 @@ public class GemSmithingRecipe implements SmithingRecipe {
             throw new JsonParseException("Disallowed data tag found");
         } else {
             int i = GsonHelper.getAsInt(object, "count", 1);
-            return net.minecraftforge.common.crafting.CraftingHelper.getItemStack(object, true);
+            return net.neoforged.neoforge.common.crafting.CraftingHelper.getItemStack(object, true);
         }
     }
 

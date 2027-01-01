@@ -22,7 +22,7 @@ import org.infernalstudios.miningmaster.recipes.ForgingRecipe;
 
 @JeiPlugin
 public class MiningMasterJEIPlugin implements IModPlugin {
-  private static final ResourceLocation UID = new ResourceLocation(MiningMaster.MOD_ID, "jei_main");
+  private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "jei_main");
 
   @Override
   public ResourceLocation getPluginUid() {

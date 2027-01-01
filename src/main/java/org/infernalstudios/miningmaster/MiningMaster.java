@@ -19,15 +19,12 @@ package org.infernalstudios.miningmaster;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.infernalstudios.miningmaster.client.gui.screen.inventory.GemForgeScreen;
@@ -55,34 +52,31 @@ public class MiningMaster {
     public static final Logger LOGGER = LogManager.getLogger();
     public static final String MOD_ID = "miningmaster";
 
-    public MiningMaster() {
-        final ModLoadingContext modLoadingContext = ModLoadingContext.get();
-        final IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public MiningMaster(IEventBus bus, ModContainer container) {
+        bus.addListener(this::commonSetup);
+        bus.addListener(this::clientSetup);
 
-        modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::clientSetup);
+        MMBlocks.register(bus);
+        MMItems.register(bus);
+        MMItems.TABS.register(bus);
+        MMEnchantments.register(bus);
+        MMRecipes.register(bus);
+        MMContainerTypes.register(bus);
+        MMTileEntityTypes.register(bus);
+        MMSounds.register(bus);
+        MMLootModifiers.register(bus);
+        MMFeatures.register(bus);
 
-        MMBlocks.register(modEventBus);
-        MMItems.register(modEventBus);
-        MMItems.TABS.register(modEventBus);
-        MMEnchantments.register(modEventBus);
-        MMRecipes.register(modEventBus);
-        MMContainerTypes.register(modEventBus);
-        MMTileEntityTypes.register(modEventBus);
-        MMSounds.register(modEventBus);
-        MMLootModifiers.register(modEventBus);
-        MMFeatures.register(modEventBus);
-
-        MinecraftForge.EVENT_BUS.register(new MiningMasterEvents());
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MinecraftForge.EVENT_BUS.register(new MiningMasterClientEvents()));
-        MinecraftForge.EVENT_BUS.addListener(RunnerEnchantment::onItemAttributeModifierCalculate);
-        MinecraftForge.EVENT_BUS.addListener(RunnerEnchantment::onLivingUpdate);
-        MinecraftForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemAttributeModifierCalculate);
-        MinecraftForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemUnequip);
-        MinecraftForge.EVENT_BUS.addListener(HeartfeltEnchantment::onLivingDamage);
-        MinecraftForge.EVENT_BUS.addListener(SnowpiercerEnchantment::onLivingUpdate);
-        MinecraftForge.EVENT_BUS.addListener(GraceEnchantment::onLivingUpdate);
-        MinecraftForge.EVENT_BUS.addListener(KnightJumpEnchantment::onClientTick);
+        NeoForge.EVENT_BUS.register(new MiningMasterEvents());
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NeoForge.EVENT_BUS.register(new MiningMasterClientEvents()));
+        NeoForge.EVENT_BUS.addListener(RunnerEnchantment::onItemAttributeModifierCalculate);
+        NeoForge.EVENT_BUS.addListener(RunnerEnchantment::onLivingUpdate);
+        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemAttributeModifierCalculate);
+        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemUnequip);
+        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(SnowpiercerEnchantment::onLivingUpdate);
+        NeoForge.EVENT_BUS.addListener(GraceEnchantment::onLivingUpdate);
+        NeoForge.EVENT_BUS.addListener(KnightJumpEnchantment::onClientTick);
 
     }
 
@@ -92,7 +86,7 @@ public class MiningMaster {
 
     private void clientSetup(final FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            ItemProperties.register(MMItems.AIR_MALACHITE_BOW.get(), new ResourceLocation("pull"), (itemStack, clientWorld, livingEntity, entityId) -> {
+            ItemProperties.register(MMItems.AIR_MALACHITE_BOW.get(), ResourceLocation.fromNamespaceAndPath("pull"), (itemStack, clientWorld, livingEntity, entityId) -> {
                 if (livingEntity == null) {
                     return 0.0F;
                 } else {
@@ -100,7 +94,7 @@ public class MiningMaster {
                 }
             });
 
-            ItemProperties.register(MMItems.AIR_MALACHITE_BOW.get(), new ResourceLocation("pulling"), (itemStack, clientWorld, livingEntity, entityId) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F);
+            ItemProperties.register(MMItems.AIR_MALACHITE_BOW.get(), ResourceLocation.fromNamespaceAndPath("pulling"), (itemStack, clientWorld, livingEntity, entityId) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F);
 
             MenuScreens.register(MMContainerTypes.GEM_FORGE_CONTAINER.get(), GemForgeScreen::new);
         });

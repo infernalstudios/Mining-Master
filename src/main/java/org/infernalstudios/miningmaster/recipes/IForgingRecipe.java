@@ -20,11 +20,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.registries.ForgeRegistries;
 import org.infernalstudios.miningmaster.MiningMaster;
 
 public interface IForgingRecipe extends Recipe<Container> {
-    ResourceLocation TYPE_ID = new ResourceLocation(MiningMaster.MOD_ID, "forging");
+    ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "forging");
 
     @Override
     default RecipeType<?> getType() {

@@ -33,7 +33,7 @@ public class MMTags {
         public static final TagKey<Item> CATALYSTS = tag("catalysts");
 
         private static TagKey<Item> tag(String name) {
-            return ItemTags.create(new ResourceLocation(MiningMaster.MOD_ID, name));
+            return ItemTags.create(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, name));
         }
     }
 
@@ -41,7 +41,7 @@ public class MMTags {
         public static final TagKey<Block> SNOWPIERCER_BLOCKS = tag("snowpiercer_blocks");
 
         private static TagKey<Block> tag(String name) {
-            return BlockTags.create(new ResourceLocation(MiningMaster.MOD_ID, name));
+            return BlockTags.create(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, name));
         }
     }
 

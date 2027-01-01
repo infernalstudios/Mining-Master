@@ -36,9 +36,9 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
+import net.neoforged.neoforge.common.capabilities.Capability;
+import net.neoforged.neoforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
@@ -177,7 +177,7 @@ public class GemForgeTileEntity extends BaseContainerBlockEntity implements Worl
         this.recipeValid = nbt.getBoolean("RecipeValid");
 
         for(String s : compoundnbt.getAllKeys()) {
-            this.recipes.put(new ResourceLocation(s), compoundnbt.getInt(s));
+            this.recipes.put(ResourceLocation.fromNamespaceAndPath(s), compoundnbt.getInt(s));
         }
 
     }

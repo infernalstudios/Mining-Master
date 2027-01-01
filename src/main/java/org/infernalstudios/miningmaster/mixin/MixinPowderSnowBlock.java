@@ -43,7 +43,7 @@ public class MixinPowderSnowBlock {
             for(int i = 0; i < enchantments.size(); ++i) {
                 CompoundTag compoundtag = enchantments.getCompound(i);
                 ResourceLocation tagEnchantment = EnchantmentHelper.getEnchantmentId(compoundtag);
-                if (tagEnchantment != null && tagEnchantment.equals(new ResourceLocation(MiningMaster.MOD_ID, "snowpiercer"))) {
+                if (tagEnchantment != null && tagEnchantment.equals(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "snowpiercer"))) {
                     cir.setReturnValue(true);
                 }
             }

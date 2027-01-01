@@ -18,7 +18,7 @@ package org.infernalstudios.miningmaster.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.NetworkEvent;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
 
 import java.util.function.Supplier;

@@ -27,8 +27,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.infernalstudios.miningmaster.MiningMaster;
 
 import java.util.Iterator;
@@ -36,7 +36,7 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class GemForgeRecipeGui extends RecipeBookComponent {
-    protected static final ResourceLocation RECIPE_BOOK_GEM_FORGE = new ResourceLocation(MiningMaster.MOD_ID, "textures/gui/recipe_book_gem_forge.png");
+    protected static final ResourceLocation RECIPE_BOOK_GEM_FORGE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/recipe_book_gem_forge.png");
     private static final Component translationKeyForgable = Component.translatable(MiningMaster.MOD_ID + ".gui.recipebook.toggleRecipes.forgable");
 
     protected Component getRecipeFilterName() {

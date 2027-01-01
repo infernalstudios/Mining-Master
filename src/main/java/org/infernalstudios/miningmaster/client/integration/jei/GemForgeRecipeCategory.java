@@ -30,7 +30,7 @@ public class GemForgeRecipeCategory implements IRecipeCategory<ForgingRecipe> {
   private final IDrawable icon;
 
   public GemForgeRecipeCategory(IGuiHelper guiHelper) {
-    this.background = guiHelper.createDrawable(new ResourceLocation(MiningMaster.MOD_ID, "textures/gui/container/gem_forge.png"), 0, 185, 151, 54);
+    this.background = guiHelper.createDrawable(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/container/gem_forge.png"), 0, 185, 151, 54);
     this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(MMBlocks.GEM_FORGE.get().asItem()));
   }
 

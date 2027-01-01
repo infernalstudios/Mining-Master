@@ -61,7 +61,7 @@ public class GemBowItem extends BowItem {
             ItemStack itemstack = playerentity.getProjectile(stack);
 
             int ticksUsed = this.getUseDuration(stack) - timeLeft;
-            ticksUsed = net.minecraftforge.event.ForgeEventFactory.onArrowLoose(stack, worldIn, playerentity, ticksUsed, !itemstack.isEmpty() || hasInfinity);
+            ticksUsed = net.neoforged.neoforge.event.ForgeEventFactory.onArrowLoose(stack, worldIn, playerentity, ticksUsed, !itemstack.isEmpty() || hasInfinity);
 
             if (ticksUsed < 0) {
                 return;
