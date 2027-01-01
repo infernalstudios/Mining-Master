@@ -25,10 +25,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import org.infernalstudios.miningmaster.access.LivingEntityAccess;
+import org.infernalstudios.miningmaster.enchantments.WebWalkerEnchantment;
 import org.infernalstudios.miningmaster.init.MMEnchantments;
 import org.infernalstudios.miningmaster.network.DamageKnightJumpPacket;
 import org.infernalstudios.miningmaster.network.MMNetworkHandler;
@@ -45,6 +49,8 @@ public abstract class MixinLivingEntity extends Entity implements LivingEntityAc
 
     @Shadow public abstract ItemStack getItemBySlot(EquipmentSlot slotIn);
 
+    @Shadow protected boolean jumping;
+
     private int knightJumpsUsed = 0;
 
     @Unique
@@ -59,6 +65,27 @@ public abstract class MixinLivingEntity extends Entity implements LivingEntityAc
 
     public MixinLivingEntity(EntityType<?> entityTypeIn, Level worldIn) {
         super(entityTypeIn, worldIn);
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"))
+    private void webWalker$handleVerticalMovement(Vec3 travelVector, CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+
+        if (!entity.isControlledByLocalInstance() || entity.isSpectator() || entity.isPassenger() || entity.isFallFlying()) return;
+        if (entity instanceof Player player && player.getAbilities().flying) return;
+        if (!WebWalkerEnchantment.hasEnchantment(entity)) return;
+        if (entity.level().getBlockStates(entity.getBoundingBox().deflate(0.001D)).noneMatch(state -> state.is(Blocks.COBWEB))) return;
+
+        Vec3 movement = entity.getDeltaMovement();
+
+        double verticalSpeed;
+
+        if (this.jumping) verticalSpeed = 0.15D;
+        else if (entity.isShiftKeyDown()) verticalSpeed = -0.15D;
+        else  verticalSpeed = -0.025D;
+
+        entity.setDeltaMovement(movement.x, verticalSpeed, movement.z);
+        entity.resetFallDistance();
     }
 
     public void useKnightJump() {

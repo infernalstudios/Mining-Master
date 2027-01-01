@@ -23,16 +23,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
-import org.infernalstudios.miningmaster.enchantments.FloatationEnchantment;
-import org.infernalstudios.miningmaster.enchantments.FreezingEnchantment;
-import org.infernalstudios.miningmaster.enchantments.GraceEnchantment;
-import org.infernalstudios.miningmaster.enchantments.HeartfeltEnchantment;
-import org.infernalstudios.miningmaster.enchantments.KnightJumpEnchantment;
-import org.infernalstudios.miningmaster.enchantments.LeechingEnchantment;
-import org.infernalstudios.miningmaster.enchantments.RunnerEnchantment;
-import org.infernalstudios.miningmaster.enchantments.SmeltingEnchantment;
-import org.infernalstudios.miningmaster.enchantments.SnowpiercerEnchantment;
-import org.infernalstudios.miningmaster.enchantments.StonebreakerEnchantment;
+import org.infernalstudios.miningmaster.enchantments.*;
 
 public class MMEnchantments {
     public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, MiningMaster.MOD_ID);
@@ -47,6 +38,7 @@ public class MMEnchantments {
     public static final RegistryObject<Enchantment> KNIGHT_JUMP = ENCHANTMENTS.register("knight_jump", () -> new KnightJumpEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.LEGS));
     public static final RegistryObject<Enchantment> SNOWPIERCER = ENCHANTMENTS.register("snowpiercer", () -> new SnowpiercerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.LEGS));
     public static final RegistryObject<Enchantment> GRACE = ENCHANTMENTS.register("grace", () -> new GraceEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.CHEST));
+    public static final RegistryObject<Enchantment> WEB_WALKER = ENCHANTMENTS.register("web_walker", WebWalkerEnchantment::new);
 
     public static void register(IEventBus eventBus) {
         ENCHANTMENTS.register(eventBus);
