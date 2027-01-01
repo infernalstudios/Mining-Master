@@ -1,227 +1,66 @@
-buildscript {
-    repositories {
-        maven { url = 'https://maven.minecraftforge.net' }
-        maven { url = 'https://plugins.gradle.org/m2/' }
-        maven { url = 'https://repo.spongepowered.org/maven/' }
-        mavenCentral()
-    }
-    dependencies {
-        classpath group: 'net.minecraftforge.gradle',           name: 'ForgeGradle', version: '6.0+', changing: true
-        classpath group: 'org.spongepowered',                   name: 'mixingradle', version: '0.7-SNAPSHOT'
-        classpath group: 'gradle.plugin.com.modrinth.minotaur', name: 'Minotaur',    version: '1.2.1'
-        classpath group: 'gradle.plugin.com.matthewprenger',    name: 'CurseGradle', version: '1.4.0'
-    }
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
 }
-apply plugin: 'net.minecraftforge.gradle'
-// Only edit below this line, the above code adds and enables the necessary things for Forge to be setup.
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-apply plugin: 'org.spongepowered.mixin'
-apply plugin: 'com.matthewprenger.cursegradle'
 
-// This initializes the config. Please try to modify the variables in the config file, if needed, add more if you see a reason to.
-ext.config = parseConfig(file('build.properties'))
+def config = new Properties()
+file('build.properties').withInputStream { config.load(it) }
 
+group = config.GROUP
 version = config.VERSION
-group = "${config.GROUP}.${config.ARTIFACT}"
-archivesBaseName = "${config.ARCHIVES_BASE_NAME}-${config.MINECRAFT_VERSION}"
+base.archivesName = config.ARCHIVES_BASE_NAME
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+sourceSets.main.resources.srcDir('src/generated/resources')
 
-minecraft {
-    mappings channel: config.MAPPINGS_CHANNEL, version: config.MAPPINGS_VERSION
-
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
+neoForge {
+    version = config.NEOFORGE_VERSION
     runs {
-        client {
-            workingDirectory project.file('run')
-            arg '-mixin.config=mining-master.mixins.json'
-            property 'forge.logging.markers', 'SCAN'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                miningmaster {
-                    source sourceSets.main
-                }
-            }
-        }
-
+        client { client() }
         server {
-            workingDirectory project.file('run')
-            arg '-mixin.config=mining-master.mixins.json'
-            property 'forge.logging.markers', 'SCAN'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                miningmaster {
-                    source sourceSets.main
-                }
-            }
+            server()
+            programArgument '--nogui'
         }
-
         data {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'SCAN'
-            property 'forge.logging.console.level', 'debug'
-            args '--mod', 'miningmaster', '--all', '--output', file('src/generated/resources/')
-            mods {
-                miningmaster {
-                    source sourceSets.main
-                }
-            }
+            data()
+            programArguments.addAll '--mod', config.ARTIFACT, '--all',
+                    '--output', file('src/generated/resources').absolutePath,
+                    '--existing', file('src/main/resources').absolutePath
         }
     }
-}
-
-mixin {
-    add sourceSets.main, 'mining-master.refmap.json'
+    mods {
+        create(config.ARTIFACT) {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 repositories {
-    maven { url = 'https://repo.spongepowered.org/maven/' }
-    maven { url = 'https://dvs1.progwml6.com/files/maven/' }
-    maven { url = 'https://modmaven.dev' }
-    maven { url = 'https://www.cursemaven.com' }
-
-    jcenter()
+    maven {
+        url = uri('https://maven.blamejared.com')
+        content { includeGroup 'mezz.jei' }
+    }
     mavenCentral()
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${config.MINECRAFT_VERSION}-${config.FORGE_VERSION}"
-    annotationProcessor 'org.spongepowered:mixin:0.8.4:processor'
-    compileOnly(fg.deobf("mezz.jei:jei-${config.MINECRAFT_VERSION}-common-api:${config.JEI_VERSION}"))
-    compileOnly(fg.deobf("mezz.jei:jei-${config.MINECRAFT_VERSION}-forge-api:${config.JEI_VERSION}"))
-    runtimeOnly(fg.deobf("mezz.jei:jei-${config.MINECRAFT_VERSION}-forge:${config.JEI_VERSION}"))
-    // Commented out for now as 1.19 versions don't exist
-    //implementation fg.deobf("curse.maven:tetra-289712:${config.TETRA_FILE}")
-    //implementation fg.deobf("curse.maven:mutil-351914:${config.MUTIL_FILE}")
+    def jei = "mezz.jei:jei-${config.MINECRAFT_VERSION}"
+    compileOnly "${jei}-common-api:${config.JEI_VERSION}"
+    compileOnly "${jei}-neoforge-api:${config.JEI_VERSION}"
+    runtimeOnly "${jei}-neoforge:${config.JEI_VERSION}"
 }
 
-import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
-processResources {
-    doLast {
-        fileTree(dir: outputs.files.asPath, include: ['**/*.json', '**/*.mcmeta']).each {
-            try {
-                it.text = JsonOutput.toJson(new JsonSlurper().parse(it))
-            } catch (Exception e) {
-                project.logger.error("Failed to minify file '${it.path}'.")
-                throw e
-            }
-        }
-    }
+def metadata = [
+    mod_id: config.ARTIFACT, mod_name: config.TITLE, mod_version: config.VERSION,
+    mod_authors: config.AUTHOR, minecraft_version: config.MINECRAFT_VERSION,
+    minecraft_version_range: "[${config.MINECRAFT_VERSION}]".toString(),
+    neo_version: config.NEOFORGE_VERSION, loader_version_range: '[1,)'
+]
+tasks.named('processResources') {
+    inputs.properties(metadata)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(metadata) }
 }
 
-jar {
-    manifest {
-        attributes([
-                'Specification-Title'   : config.TITLE,
-                'Specification-Vendor'  : config.AUTHOR,
-                'Specification-Version' : '1',
-                'Implementation-Title'  : config.TITLE,
-                'Implementation-Version': config.VERSION,
-                'Implementation-Vendor' : config.AUTHOR,
-                'MixinConfigs'          : 'mining-master.mixins.json'
-        ])
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
-
-jar.finalizedBy('reobfJar')
-
-task sourcesJar(type: Jar) {
-    archiveClassifier.set('sources')
-    from sourceSets.main.allJava
-}
-
-tasks.build.dependsOn sourcesJar
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            groupId = config.GROUP
-            artifactId = config.ARTIFACT
-            artifact jar
-
-            pom {
-                name = 'Mining Master'
-                url = 'https://infernalstudios.org/mining-master'
-                licenses {
-                    license {
-                        name = 'Apache License 2.0'
-                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
-                    }
-                }
-                scm {
-                    connection = 'scm:git:git://github.com/infernalexp/Mining-Master.git'
-                    url = 'https://github.com/infernalexp/Mining-Master'
-                }
-            }
-        }
-    }
-    repositories {
-        maven {
-            url 'https://maven.infernalstudios.org/releases'
-
-            
-            credentials {
-                username = System.getenv('MAVEN_USER')
-                password = System.getenv('MAVEN_TOKEN')
-            }
-            
-            authentication {
-                basic(BasicAuthentication)
-            }
-        }
-    }
-}
-
-// Modrinth publishing
-import com.modrinth.minotaur.TaskModrinthUpload
-
-task publishModrinth (type: TaskModrinthUpload) {
-    onlyIf {
-        System.getenv('MODRINTH')
-    }
-
-    token = System.getenv('MODRINTH')
-    projectId = 'Xu8V0UlK'
-    versionNumber = project.version
-    versionName = "Mining Master Release ${project.version}"
-    uploadFile = jar
-    addGameVersion(config.MINECRAFT_VERSION)
-    addLoader('forge')
-}
-
-// Curseforge publishing
-curseforge {
-  apiKey = System.getenv('CURSEFORGE') ?: 'If you\'re seeing this, you haven\'t set your "CURSEFORGE" environment variable'
-  
-  project {
-    id = '534956'
-    changelog = 'No changelog specified.'
-    releaseType = 'release'
-    addGameVersion config.MINECRAFT_VERSION
-    mainArtifact (jar) { 
-      displayName = "Mining Master Release ${project.version}"
-    }
-  }
-}
-
-
-// Config parse function
-def parseConfig(File config) {
-    config.withReader {
-        def prop = new Properties()
-        prop.load(it)
-        return (new ConfigSlurper().parse(prop))
-    }
-}
-
-if (System.getProperty("idea.sync.active") == "true") {
-    afterEvaluate {
-        tasks.withType(JavaCompile).all {
-            it.options.annotationProcessorPath = files()
-        }
-    }
-}
-

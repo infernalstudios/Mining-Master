@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven {
+            url = uri('https://maven.neoforged.net/releases')
+            content { includeGroupByRegex 'net[.]neoforged([.].*)?' }
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'miningmaster'
