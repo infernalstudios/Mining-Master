@@ -21,7 +21,7 @@
     "item": "miningmaster:haste_peridot_pickaxe"
   },
   "result": {
-    "item": "miningmaster:ultima_pickaxe"
+    "id": "miningmaster:ultima_pickaxe"
   },
   "enchantments": [
     {

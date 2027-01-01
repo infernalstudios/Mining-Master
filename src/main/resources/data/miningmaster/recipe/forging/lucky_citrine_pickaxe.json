@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_pickaxe"
   },
   "result": {
-    "item": "miningmaster:lucky_citrine_pickaxe"
+    "id": "miningmaster:lucky_citrine_pickaxe"
   },
   "enchantments": [
     {

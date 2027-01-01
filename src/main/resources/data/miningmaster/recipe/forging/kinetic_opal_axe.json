@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_axe"
   },
   "result": {
-    "item": "miningmaster:kinetic_opal_axe"
+    "id": "miningmaster:kinetic_opal_axe"
   },
   "enchantments": [
 	{

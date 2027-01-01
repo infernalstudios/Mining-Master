@@ -21,7 +21,7 @@
     "item": "minecraft:bow"
   },
   "result": {
-    "item": "miningmaster:air_malachite_bow"
+    "id": "miningmaster:air_malachite_bow"
   },
   "enchantments": [
     {

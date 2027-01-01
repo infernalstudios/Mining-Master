@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_sword"
   },
   "result": {
-    "item": "miningmaster:lucky_citrine_sword"
+    "id": "miningmaster:lucky_citrine_sword"
   },
   "enchantments": [
     {

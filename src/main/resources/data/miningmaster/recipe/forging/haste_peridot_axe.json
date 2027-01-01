@@ -21,7 +21,7 @@
     "item": "minecraft:diamond_axe"
   },
   "result": {
-    "item": "miningmaster:haste_peridot_axe"
+    "id": "miningmaster:haste_peridot_axe"
   },
   "enchantments": [
     {

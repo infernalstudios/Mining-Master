@@ -21,7 +21,7 @@
     "item": "miningmaster:haste_peridot_axe"
   },
   "result": {
-    "item": "miningmaster:ultima_axe"
+    "id": "miningmaster:ultima_axe"
   },
   "enchantments": [
     {

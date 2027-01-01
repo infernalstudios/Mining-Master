@@ -24,7 +24,7 @@
     "item": "miningmaster:fire_ruby_sword"
   },
   "result": {
-    "item": "miningmaster:ultima_sword"
+    "id": "miningmaster:ultima_sword"
   },
   "enchantments": [
     {

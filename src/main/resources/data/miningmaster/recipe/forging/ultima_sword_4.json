@@ -27,7 +27,7 @@
     "item": "miningmaster:spirit_garnet_sword"
   },
   "result": {
-    "item": "miningmaster:ultima_sword"
+    "id": "miningmaster:ultima_sword"
   },
   "enchantments": [
     {

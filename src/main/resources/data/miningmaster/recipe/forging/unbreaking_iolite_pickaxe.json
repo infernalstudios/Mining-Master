@@ -21,7 +21,7 @@
     "item": "minecraft:diamond_pickaxe"
   },
   "result": {
-    "item": "miningmaster:unbreaking_iolite_pickaxe"
+    "id": "miningmaster:unbreaking_iolite_pickaxe"
   },
   "enchantments": [
     {

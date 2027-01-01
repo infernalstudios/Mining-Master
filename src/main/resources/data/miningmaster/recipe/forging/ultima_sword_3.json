@@ -24,7 +24,7 @@
     "item": "miningmaster:ice_sapphire_sword"
   },
   "result": {
-    "item": "miningmaster:ultima_sword"
+    "id": "miningmaster:ultima_sword"
   },
   "enchantments": [
     {

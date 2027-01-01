@@ -27,7 +27,7 @@
     "item": "miningmaster:lucky_citrine_pickaxe"
   },
   "result": {
-    "item": "miningmaster:ultima_pickaxe"
+    "id": "miningmaster:ultima_pickaxe"
   },
   "enchantments": [
     {

@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_sword"
   },
   "result": {
-    "item": "miningmaster:spirit_garnet_sword"
+    "id": "miningmaster:spirit_garnet_sword"
   },
   "enchantments": [
     {

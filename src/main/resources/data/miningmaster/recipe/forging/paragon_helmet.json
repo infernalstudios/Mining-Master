@@ -24,7 +24,7 @@
     "item": "minecraft:diamond_helmet"
   },
   "result": {
-    "item": "miningmaster:paragon_helmet"
+    "id": "miningmaster:paragon_helmet"
   },
   "enchantments": [
     {

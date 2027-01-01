@@ -18,7 +18,7 @@
     "item": "minecraft:diamond_leggings"
   },
   "result": {
-    "item": "miningmaster:paragon_leggings"
+    "id": "miningmaster:paragon_leggings"
   },
   "enchantments": [
     {

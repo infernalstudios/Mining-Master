@@ -30,7 +30,7 @@
     }
   ],
   "catalyst": {
-    "item": "minecraft:diamond_pickaxe"
+    "id": "minecraft:diamond_pickaxe"
   },
   "result": {
     "item": "miningmaster:ultima_pickaxe"

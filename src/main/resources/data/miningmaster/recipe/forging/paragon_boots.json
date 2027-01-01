@@ -24,7 +24,7 @@
     "item": "minecraft:diamond_boots"
   },
   "result": {
-    "item": "miningmaster:paragon_boots"
+    "id": "miningmaster:paragon_boots"
   },
   "enchantments": [
     {

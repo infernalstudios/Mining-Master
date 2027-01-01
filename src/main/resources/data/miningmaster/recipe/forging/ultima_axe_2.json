@@ -21,7 +21,7 @@
     "item": "miningmaster:power_pyrite_axe"
   },
   "result": {
-    "item": "miningmaster:ultima_axe"
+    "id": "miningmaster:ultima_axe"
   },
   "enchantments": [
     {

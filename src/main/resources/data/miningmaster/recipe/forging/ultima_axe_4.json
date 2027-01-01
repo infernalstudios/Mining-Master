@@ -24,7 +24,7 @@
     "item": "miningmaster:kinetic_opal_axe"
   },
   "result": {
-    "item": "miningmaster:ultima_axe"
+    "id": "miningmaster:ultima_axe"
   },
   "enchantments": [
     {

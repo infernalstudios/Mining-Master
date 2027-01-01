@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_pickaxe"
   },
   "result": {
-    "item": "miningmaster:spider_kunzite_pickaxe"
+    "id": "miningmaster:spider_kunzite_pickaxe"
   },
   "enchantments": [
     {

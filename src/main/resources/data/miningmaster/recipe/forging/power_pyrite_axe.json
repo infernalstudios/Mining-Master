@@ -21,7 +21,7 @@
     "item": "minecraft:diamond_axe"
   },
   "result": {
-    "item": "miningmaster:power_pyrite_axe"
+    "id": "miningmaster:power_pyrite_axe"
   },
   "enchantments": [
     {

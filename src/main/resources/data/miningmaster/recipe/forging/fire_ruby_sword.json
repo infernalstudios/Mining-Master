@@ -15,7 +15,7 @@
     "item": "minecraft:diamond_sword"
   },
   "result": {
-    "item": "miningmaster:fire_ruby_sword"
+    "id": "miningmaster:fire_ruby_sword"
   },
   "enchantments": [
     {

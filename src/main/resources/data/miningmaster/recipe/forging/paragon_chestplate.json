@@ -27,7 +27,7 @@
     }
   ],
   "catalyst": {
-    "item": "minecraft:diamond_chestplate"
+    "id": "minecraft:diamond_chestplate"
   },
   "result": {
     "item": "miningmaster:paragon_chestplate"
