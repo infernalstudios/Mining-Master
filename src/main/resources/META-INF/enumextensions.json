@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/inventory/RecipeBookType",
+      "name": "GEM_FORGE",
+      "constructor": "()V",
+      "parameters": []
+    },
+    {
+      "enum": "net/minecraft/client/RecipeBookCategories",
+      "name": "GEM_FORGE",
+      "constructor": "(Ljava/util/function/Supplier;)V",
+      "parameters": {
+        "class": "org/infernalstudios/miningmaster/events/MiningMasterClientEvents",
+        "field": "GEM_FORGE"
+      }
+    }
+  ]
+}
+

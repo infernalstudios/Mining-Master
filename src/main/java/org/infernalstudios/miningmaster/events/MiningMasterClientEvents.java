@@ -18,36 +18,26 @@ package org.infernalstudios.miningmaster.events;
 
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.asm.enumextension.EnumProxy;
+import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.init.MMItems;
 import org.infernalstudios.miningmaster.init.MMRecipes;
 
 import java.util.List;
+import java.util.function.Supplier;
 
-@Mod.EventBusSubscriber(modid = MiningMaster.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MiningMaster.MOD_ID, value = Dist.CLIENT)
 public class MiningMasterClientEvents {
-    private static RecipeBookCategories GEM_FORGE;
+    public static final EnumProxy<RecipeBookCategories> GEM_FORGE = new EnumProxy<>(RecipeBookCategories.class, (Supplier<List<ItemStack>>) () -> List.of(new ItemStack(MMItems.FIRE_RUBY.get())));
 
     @SubscribeEvent
     public static void registerRecipeBookCategories(RegisterRecipeBookCategoriesEvent event) {
-        GEM_FORGE = RecipeBookCategories.create("GEM_FORGE", new ItemStack(MMItems.FIRE_RUBY.get()));
-        event.registerBookCategories(MMRecipes.GEM_FORGE, List.of(GEM_FORGE));
-        event.registerRecipeCategoryFinder(MMRecipes.FORGING_RECIPE_TYPE, MiningMasterClientEvents::getForgingCategory);
+        RecipeBookCategories category = GEM_FORGE.getValue();
+        event.registerBookCategories(MMRecipes.GEM_FORGE, List.of(category));
+        event.registerRecipeCategoryFinder(MMRecipes.FORGING_RECIPE_TYPE, holder -> category);
     }
-
-    private static RecipeBookCategories getForgingCategory(Recipe<?> recipe) {
-        RecipeType<?> recipeType = recipe.getType();
-        if (recipeType.equals(MMRecipes.FORGING_RECIPE_TYPE)) {
-            return GEM_FORGE;
-        } else {
-            return RecipeBookCategories.UNKNOWN;
-        }
-    }
-
 }
