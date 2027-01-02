@@ -8,7 +8,7 @@ file('build.properties').withInputStream { config.load(it) }
 
 group = config.GROUP
 version = config.VERSION
-base.archivesName = config.ARCHIVES_BASE_NAME
+base.archivesName = "${config.ARCHIVES_BASE_NAME}-${config.MINECRAFT_VERSION}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets.main.resources.srcDir('src/generated/resources')
