@@ -16,23 +16,24 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.world.features.MalachiteMeteoriteFeature;
 import org.infernalstudios.miningmaster.world.features.GemOreFeature;
 import org.infernalstudios.miningmaster.world.features.config.MalachiteMeteoriteFeatureConfig;
 import org.infernalstudios.miningmaster.world.features.config.GemOreFeatureConfig;
 
+import java.util.function.Supplier;
+
 public class MMFeatures {
 
-    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, MiningMaster.MOD_ID);
+    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(BuiltInRegistries.FEATURE, MiningMaster.MOD_ID);
 
-    public static final RegistryObject<Feature<GemOreFeatureConfig>> NATIVE_GEM_ORE_FEATURE = FEATURES.register("ore_gem_feature", () -> new GemOreFeature(GemOreFeatureConfig.CODEC));
-    public static final RegistryObject<Feature<MalachiteMeteoriteFeatureConfig>> MALACHITE_METEORITE_FEATURE = FEATURES.register("malachite_meteorite_feature", () -> new MalachiteMeteoriteFeature(MalachiteMeteoriteFeatureConfig.CODEC));
+    public static final Supplier<Feature<GemOreFeatureConfig>> NATIVE_GEM_ORE_FEATURE = FEATURES.register("ore_gem_feature", () -> new GemOreFeature(GemOreFeatureConfig.CODEC));
+    public static final Supplier<Feature<MalachiteMeteoriteFeatureConfig>> MALACHITE_METEORITE_FEATURE = FEATURES.register("malachite_meteorite_feature", () -> new MalachiteMeteoriteFeature(MalachiteMeteoriteFeatureConfig.CODEC));
 
     public static void register(IEventBus eventBus) {
         FEATURES.register(eventBus);
