@@ -1,5 +1,5 @@
 {
-  "type": "forge:add_features",
+  "type": "neoforge:add_features",
   "biomes": "#minecraft:is_badlands",
   "features": "miningmaster:ore_lucky_citrine",
   "step": "underground_ores"
