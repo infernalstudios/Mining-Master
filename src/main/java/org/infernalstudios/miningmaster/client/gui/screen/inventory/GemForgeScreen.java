@@ -16,30 +16,24 @@
 
 package org.infernalstudios.miningmaster.client.gui.screen.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.client.gui.recipebook.GemForgeRecipeGui;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
 import org.infernalstudios.miningmaster.network.MMNetworkHandler;
 import org.infernalstudios.miningmaster.network.UpdateGemForgePacket;
+import org.jetbrains.annotations.NotNull;
 
-
-@OnlyIn(Dist.CLIENT)
 public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> implements RecipeUpdateListener {
     private static final ResourceLocation GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/container/gem_forge.png");
     private static final ResourceLocation BUTTON_TEXTURE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/recipe_button.png");
@@ -51,35 +45,48 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
         this.recipeGui = new GemForgeRecipeGui();
     }
 
+    @Override
     public void init() {
         super.init();
         this.widthTooNarrowIn = this.width < 379;
         this.recipeGui.init(this.width, this.height, this.minecraft, this.widthTooNarrowIn, this.menu);
         this.leftPos = this.recipeGui.updateScreenPosition(this.width, this.imageWidth);
         this.addRenderableWidget(new ConfirmButton(142, 33, this));
-        this.addRenderableWidget(new ImageButton(this.leftPos + 15, this.height / 2 - 49, 20, 18, 0, 0, 19, BUTTON_TEXTURE, (button) -> {
-            this.recipeGui.initVisuals();
-            this.recipeGui.toggleVisibility();
-            this.leftPos = this.recipeGui.updateScreenPosition(this.width, this.imageWidth);
-            button.setPosition(this.leftPos + 15, this.height / 2 - 49);
-        }));
+        this.addRenderableWidget(new AbstractButton(this.leftPos + 15, this.height / 2 - 49, 20, 18, Component.translatableWithFallback(MiningMaster.MOD_ID + ".gui.recipebook.toggle", "Toggle recipe book")) {
+            @Override
+            public void onPress() {
+                GemForgeScreen.this.recipeGui.toggleVisibility();
+                GemForgeScreen.this.leftPos = GemForgeScreen.this.recipeGui.updateScreenPosition(GemForgeScreen.this.width, GemForgeScreen.this.imageWidth);
+                this.setPosition(GemForgeScreen.this.leftPos + 15, GemForgeScreen.this.height / 2 - 49);
+            }
+
+            @Override
+            protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+                graphics.blit(BUTTON_TEXTURE, this.getX(), this.getY(), 0, this.isHoveredOrFocused() ? 19 : 0, this.width, this.height);
+            }
+
+            @Override
+            protected void updateWidgetNarration(NarrationElementOutput output) {
+                this.defaultButtonNarrationText(output);
+            }
+        });
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
 
     @Override
     public void containerTick() {
+        super.containerTick();
         this.recipeGui.tick();
     }
 
-
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(graphics);
         if (this.recipeGui.isVisible() && this.widthTooNarrowIn) {
-            this.renderBg(graphics, partialTicks, mouseX, mouseY);
+            this.renderBackground(graphics, mouseX, mouseY, partialTicks);
             this.recipeGui.render(graphics, mouseX, mouseY, partialTicks);
         } else {
-            this.recipeGui.render(graphics, mouseX, mouseY, partialTicks);
             super.render(graphics, mouseX, mouseY, partialTicks);
+            this.recipeGui.render(graphics, mouseX, mouseY, partialTicks);
             this.recipeGui.renderGhostRecipe(graphics, this.leftPos, this.topPos, true, partialTicks);
         }
 
@@ -87,10 +94,8 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
         this.recipeGui.renderTooltip(graphics, this.leftPos, this.topPos, mouseX, mouseY);
     }
 
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int x, int y) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, GUI_TEXTURE);
         int i = this.leftPos;
         int j = this.topPos;
         graphics.blit(GUI_TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -101,6 +106,7 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
         }
     }
 
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.recipeGui.mouseClicked(mouseX, mouseY, button)) {
             return true;
@@ -112,52 +118,56 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
     /**
      * Called when the mouse is clicked over a slot or outside the gui.
      */
-    protected void slotClicked(Slot slotIn, int slotId, int mouseButton, ClickType type) {
+    @Override
+    protected void slotClicked(@NotNull Slot slotIn, int slotId, int mouseButton, @NotNull ClickType type) {
         super.slotClicked(slotIn, slotId, mouseButton, type);
         this.recipeGui.slotClicked(slotIn);
     }
 
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return !this.recipeGui.keyPressed(keyCode, scanCode, modifiers) && super.keyPressed(keyCode, scanCode, modifiers);
+        return this.recipeGui.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn, int mouseButton) {
         boolean flag = mouseX < (double)guiLeftIn || mouseY < (double)guiTopIn || mouseX >= (double)(guiLeftIn + this.imageWidth) || mouseY >= (double)(guiTopIn + this.imageHeight);
         return this.recipeGui.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && flag;
     }
 
+    @Override
     public boolean charTyped(char codePoint, int modifiers) {
         return this.recipeGui.charTyped(codePoint, modifiers) || super.charTyped(codePoint, modifiers);
     }
 
+    @Override
     public void recipesUpdated() {
         this.recipeGui.recipesUpdated();
     }
 
-    public RecipeBookComponent getRecipeBookComponent() {
+    @Override
+    public @NotNull RecipeBookComponent getRecipeBookComponent() {
         return this.recipeGui;
     }
 
-    @OnlyIn(Dist.CLIENT)
     class ConfirmButton extends GemForgeScreen.Button {
         public ConfirmButton(int x, int y, GemForgeScreen screen) {
             super(x, y, screen);
         }
 
-
+        @Override
         public void onPress() {
-            if (GemForgeScreen.this.menu.isRecipeValid()) {
+            if (GemForgeScreen.this.menu.isRecipeValid() && !GemForgeScreen.this.menu.isForgeActive()) {
                 MMNetworkHandler.sendToServer(new UpdateGemForgePacket(true));
             }
         }
 
         @Override
-        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        public void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
     abstract static class Button extends AbstractButton {
         private final GemForgeScreen screen;
         private final int xOffset;
@@ -172,10 +182,8 @@ public class GemForgeScreen extends AbstractContainerScreen<GemForgeContainer> i
             this.setY(this.yOffset + this.screen.topPos);
         }
 
-        public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, GUI_TEXTURE);
+        @Override
+        public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
             int i = 165;
             int j = 0;
             if (this.screen.menu.isForgeActive()) {
