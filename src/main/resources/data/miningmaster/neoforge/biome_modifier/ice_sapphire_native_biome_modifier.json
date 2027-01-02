@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_features",
-  "biomes": "#forge:is_cold/overworld",
+  "biomes": "#c:is_cold/overworld",
   "features": "miningmaster:ore_ice_sapphire",
   "step": "underground_ores"
 }
