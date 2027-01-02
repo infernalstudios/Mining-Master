@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/hidden_power",
   "display": {
     "icon": {
-      "item": "minecraft:enchanted_book"
+      "id": "minecraft:enchanted_book"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.untapped_potential.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:floatation"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:floatation",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -38,11 +43,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:freezing"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:freezing",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -52,11 +62,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:grace"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:grace",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -66,11 +81,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:heartfelt"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:heartfelt",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -80,11 +100,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:knight_jump"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:knight_jump",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -94,11 +119,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:leeching"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:leeching",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -108,11 +138,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:runner"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:runner",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -122,11 +157,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:smelting"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:smelting",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -136,11 +176,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:snowpiercer"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:snowpiercer",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -150,11 +195,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:stonebreaker"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:stonebreaker",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/chaos_is_power",
   "display": {
     "icon": {
-      "item": "miningmaster:paragon_chestplate"
+      "id": "miningmaster:paragon_chestplate"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.the_ultimate_lifeform.title"

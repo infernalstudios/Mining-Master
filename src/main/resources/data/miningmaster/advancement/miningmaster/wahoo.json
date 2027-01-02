@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/untapped_potential",
   "display": {
     "icon": {
-      "item": "miningmaster:air_malachite"
+      "id": "miningmaster:air_malachite"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.wahoo.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:knight_jump"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:knight_jump",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

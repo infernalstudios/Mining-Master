@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/cast_it_into_the_fire",
   "display": {
     "icon": {
-      "item": "miningmaster:paragon_helmet"
+      "id": "miningmaster:paragon_helmet"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.chaos_is_power.title"

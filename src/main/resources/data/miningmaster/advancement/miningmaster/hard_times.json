@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/im_a_giraffe",
   "display": {
     "icon": {
-      "item": "miningmaster:paragon_leggings"
+      "id": "miningmaster:paragon_leggings"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.hard_times.title"
@@ -28,21 +28,34 @@
             "predicate": {
               "equipment": {
                 "legs": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:snowpiercer"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:snowpiercer",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 },
                 "feet": {
-                  "enchantments": [
-                    {
-                      "enchantment": "minecraft:frost_walker"
-                    },
-                    {
-                      "enchantment": "miningmaster:runner"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "minecraft:frost_walker",
+                        "levels": {
+                          "min": 1
+                        }
+                      },
+                      {
+                        "enchantments": "miningmaster:runner",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },

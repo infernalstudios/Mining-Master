@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/cast_it_into_the_fire",
   "display": {
     "icon": {
-      "item": "miningmaster:ultima_axe"
+      "id": "miningmaster:ultima_axe"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.blood_siphon.title"
@@ -24,9 +24,9 @@
       "conditions": {
         "items": [
           {
-            "items":  [
+            "items": [
               "miningmaster:ultima_axe"
-              ]
+            ]
           }
         ]
       }

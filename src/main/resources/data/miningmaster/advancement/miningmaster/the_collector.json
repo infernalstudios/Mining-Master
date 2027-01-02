@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/hidden_power",
   "display": {
     "icon": {
-      "item": "miningmaster:air_malachite"
+      "id": "miningmaster:air_malachite"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.the_collector.title"

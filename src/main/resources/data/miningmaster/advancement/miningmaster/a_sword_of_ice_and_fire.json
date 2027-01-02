@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/cast_it_into_the_fire",
   "display": {
     "icon": {
-      "item": "miningmaster:ultima_sword"
+      "id": "miningmaster:ultima_sword"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.a_sword_of_ice_and_fire.title"

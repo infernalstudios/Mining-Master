@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/untapped_potential",
   "display": {
     "icon": {
-      "item": "miningmaster:spirit_garnet"
+      "id": "miningmaster:spirit_garnet"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.vampiric.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:leeching"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:leeching",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

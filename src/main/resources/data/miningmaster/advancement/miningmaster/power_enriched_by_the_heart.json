@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/his_heart_grew_three_sizes",
   "display": {
     "icon": {
-      "item": "miningmaster:heart_rhodonite"
+      "id": "miningmaster:heart_rhodonite"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.power_enriched_by_the_heart.title"
@@ -28,32 +28,52 @@
             "predicate": {
               "equipment": {
                 "head": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 },
                 "chest": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 },
                 "legs": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 },
                 "feet": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },

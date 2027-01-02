@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/untapped_potential",
   "display": {
     "icon": {
-      "item": "miningmaster:heart_rhodonite"
+      "id": "miningmaster:heart_rhodonite"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.his_heart_grew_three_sizes.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:heartfelt"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:heartfelt",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/wahoo",
   "display": {
     "icon": {
-      "item": "miningmaster:paragon_chestplate"
+      "id": "miningmaster:paragon_chestplate"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.all_systems_full_power.title"
@@ -28,18 +28,28 @@
             "predicate": {
               "equipment": {
                 "legs": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:knight_jump"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:knight_jump",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 },
                 "feet": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:runner"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:runner",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },
@@ -57,11 +67,16 @@
             "predicate": {
               "equipment": {
                 "head": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },
@@ -79,11 +94,16 @@
             "predicate": {
               "equipment": {
                 "chest": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },
@@ -101,11 +121,16 @@
             "predicate": {
               "equipment": {
                 "legs": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },
@@ -123,11 +148,16 @@
             "predicate": {
               "equipment": {
                 "feet": {
-                  "enchantments": [
-                    {
-                      "enchantment": "miningmaster:heartfelt"
-                    }
-                  ]
+                  "predicates": {
+                    "minecraft:enchantments": [
+                      {
+                        "enchantments": "miningmaster:heartfelt",
+                        "levels": {
+                          "min": 1
+                        }
+                      }
+                    ]
+                  }
                 }
               }
             },

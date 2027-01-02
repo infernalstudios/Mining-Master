@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/untapped_potential",
   "display": {
     "icon": {
-      "item": "miningmaster:kinetic_opal"
+      "id": "miningmaster:kinetic_opal"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.easy_bake_oven.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:smelting"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:smelting",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

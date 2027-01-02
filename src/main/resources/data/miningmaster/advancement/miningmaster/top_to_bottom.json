@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/hidden_power",
   "display": {
     "icon": {
-      "item": "miningmaster:spirit_garnet"
+      "id": "miningmaster:spirit_garnet"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.top_to_bottom.title"

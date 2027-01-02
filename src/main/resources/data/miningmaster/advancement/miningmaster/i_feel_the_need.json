@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/untapped_potential",
   "display": {
     "icon": {
-      "item": "miningmaster:kinetic_opal"
+      "id": "miningmaster:kinetic_opal"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.i_feel_the_need.title"
@@ -24,11 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:runner"
-              }
-            ]
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:runner",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
           }
         ]
       }

@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/i_feel_the_need",
   "display": {
     "icon": {
-      "item": "miningmaster:paragon_boots"
+      "id": "miningmaster:paragon_boots"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.sonic_speed.title"
@@ -24,14 +24,16 @@
       "conditions": {
         "items": [
           {
-            "enchantments": [
-              {
-                "enchantment": "miningmaster:runner",
-                "levels": {
-                  "min": 3
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "miningmaster:runner",
+                  "levels": {
+                    "min": 3
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
         ]
       }

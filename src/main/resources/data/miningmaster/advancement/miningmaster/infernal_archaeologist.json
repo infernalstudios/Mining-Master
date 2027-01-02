@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/hidden_power",
   "display": {
     "icon": {
-      "item": "miningmaster:kinetic_opal"
+      "id": "miningmaster:kinetic_opal"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.infernal_archaeologist.title"

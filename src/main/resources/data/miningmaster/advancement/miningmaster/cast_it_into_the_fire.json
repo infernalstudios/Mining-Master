@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/root",
   "display": {
     "icon": {
-      "item": "miningmaster:gem_forge"
+      "id": "miningmaster:gem_forge"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.cast_it_into_the_fire.title"

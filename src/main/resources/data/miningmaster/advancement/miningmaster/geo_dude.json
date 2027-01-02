@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/hidden_power",
   "display": {
     "icon": {
-      "item": "miningmaster:fire_ruby_block"
+      "id": "miningmaster:fire_ruby_block"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.geo_dude.title"

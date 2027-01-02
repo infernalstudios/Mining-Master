@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/geo_dude",
   "display": {
     "icon": {
-      "item": "miningmaster:air_malachite_block"
+      "id": "miningmaster:air_malachite_block"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.bourgeoisie.title"
@@ -134,7 +134,7 @@
           {
             "items": [
               "miningmaster:kinetic_opal_block"
-              ]
+            ]
           }
         ]
       }
@@ -170,7 +170,7 @@
           {
             "items": [
               "miningmaster:air_malachite_block"
-              ]
+            ]
           }
         ]
       }

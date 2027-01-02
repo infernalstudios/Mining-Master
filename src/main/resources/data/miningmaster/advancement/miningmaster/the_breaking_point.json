@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/cast_it_into_the_fire",
   "display": {
     "icon": {
-      "item": "miningmaster:ultima_pickaxe"
+      "id": "miningmaster:ultima_pickaxe"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.the_breaking_point.title"

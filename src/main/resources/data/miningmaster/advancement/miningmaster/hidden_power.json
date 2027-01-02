@@ -2,7 +2,7 @@
   "parent": "miningmaster:miningmaster/root",
   "display": {
     "icon": {
-      "item": "miningmaster:fire_ruby"
+      "id": "miningmaster:fire_ruby"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.hidden_power.title"
@@ -24,7 +24,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "miningmaster:gems"
+            "items": "#miningmaster:gems"
           }
         ]
       }

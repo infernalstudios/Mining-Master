@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "item": "miningmaster:mm_tab_icon"
+      "id": "miningmaster:mm_tab_icon"
     },
     "title": {
       "translate": "miningmaster.advancements.miningmaster.root.title"
