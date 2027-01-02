@@ -35,7 +35,7 @@ public class MMRecipes {
     public static final Supplier<RecipeSerializer<ForgingRecipe>> FORGING_RECIPE = RECIPE_SERIALIZERS.register("forging_recipe", ForgingRecipe.ForgingRecipeSerializer::new);
 
     public static RecipeType<ForgingRecipe> FORGING_RECIPE_TYPE = new ForgingRecipe.ForgingRecipeType();
-    public static RecipeBookType GEM_FORGE = RecipeBookType.valueOf("GEM_FORGE");
+    public static RecipeBookType GEM_FORGE = RecipeBookType.valueOf("MININGMASTER_GEM_FORGE");
 
     public static void register(IEventBus eventBus) {
         RECIPE_SERIALIZERS.register(eventBus);

@@ -157,7 +157,7 @@ public class GemForgeContainer extends RecipeBookMenu<RecipeInput, ForgingRecipe
 
     @Override
     public @NotNull RecipeBookType getRecipeBookType() {
-        return RecipeBookType.valueOf("GEM_FORGE");
+        return RecipeBookType.valueOf("MININGMASTER_GEM_FORGE");
     }
 
     @Override
