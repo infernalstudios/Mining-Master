@@ -62,17 +62,18 @@ public class GemForgeBlock extends BaseEntityBlock {
         return simpleCodec(GemForgeBlock::new);
     }
 
-    public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-        if (worldIn.isClientSide) {
+    @Override
+    public @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hit) {
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
-        } else {
-            BlockEntity tileentity = worldIn.getBlockEntity(pos);
-            if (tileentity instanceof GemForgeTileEntity) {
-                player.openMenu((GemForgeTileEntity)tileentity);
-            }
+        }
 
+        if (level.getBlockEntity(pos) instanceof GemForgeTileEntity forge) {
+            player.openMenu(forge);
             return InteractionResult.CONSUME;
         }
+
+        return InteractionResult.PASS;
     }
 
     public void setPlacedBy(@NotNull Level worldIn, @NotNull BlockPos pos, @NotNull BlockState state, LivingEntity placer, ItemStack stack) {
