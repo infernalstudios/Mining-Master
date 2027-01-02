@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "Apache-2.0"
+issueTrackerURL = "https://github.com/infernalexp/Mining-Master/issues"
+
+[[mods]]
+modId = "miningmaster"
+version = "${mod_version}"
+displayName = "Mining Master"
+logoFile = "Mining_Master_Banner.png"
+credits = "See the description!"
+authors = "Infernal Studios"
+enumExtensions = "META-INF/enumextensions.json"
+description = '''
+Mining Master is a mod that adds 10 new 'Enchanting Ores' to the game. These ores, when applied to a tool or armour-piece on a Smithing Table, bestow an Enchantment!
+Using further Enchanting Ores on the same piece of equipment will up the enchantment level, too. It also adds 10 new enchantments that are associated with these gems!
+
+It's a small mod, but we think it'll add a lot! We hope you enjoy it! :D
+
+Credits
+HellionGames, SwanX1 - Developers
+Nekomaster1000 - Conceptualiser, 2D & 3D Artist,
+GLaDOS Edition, Luxintrus, TheCraftyGhost - Additional 2D Artists
+Reetam - Meteorite Concept
+
+Thank you to Mickelus for helping with Tetra compatibility features!
+'''
+
+[[dependencies.miningmaster]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.miningmaster]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
