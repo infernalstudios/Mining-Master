@@ -101,10 +101,8 @@ public class MMItems {
                     .displayItems((features, output) -> {
                         for (DeferredHolder<Item, ? extends Item> item : ITEMS.getEntries()) {
                             if (item != TAB_ITEM) {
-                                if (item.get() instanceof GemItem) output.accept(item.get());
-                                else {
-                                    output.accept(item.get().getDefaultInstance());
-                                }
+                                if (item.get() instanceof GemEquipmentItem gemEquipmentItem) output.accept(gemEquipmentItem.modifyDefaultInstance(item.get().getDefaultInstance(), features.holders()));
+                                else output.accept(item.get());
                             }
                         }
                     })
