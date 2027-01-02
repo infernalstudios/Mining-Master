@@ -16,39 +16,37 @@
 
 package org.infernalstudios.miningmaster.network;
 
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.infernalstudios.miningmaster.MiningMaster;
+import org.infernalstudios.miningmaster.init.MMEnchantments;
 
-import java.util.function.Supplier;
+public record DamageKnightJumpPacket(int damage) implements CustomPacketPayload {
+    public static final Type<DamageKnightJumpPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "damage_knight_jump"));
 
-public class DamageKnightJumpPacket {
-    private final int damage;
+    public static final StreamCodec<ByteBuf, DamageKnightJumpPacket> STREAM_CODEC = ByteBufCodecs.INT.map(DamageKnightJumpPacket::new, DamageKnightJumpPacket::damage);
 
-    public DamageKnightJumpPacket(int damage) {
-        this.damage = damage;
+    @Override
+    public Type<DamageKnightJumpPacket> type() {
+        return TYPE;
     }
 
-    public static void encode(DamageKnightJumpPacket message, FriendlyByteBuf buffer) {
-        buffer.writeInt(message.damage);
-    }
+    public static void handle(DamageKnightJumpPacket message, IPayloadContext context) {
+        Player player = context.player();
+        if (message.damage() != 1 || !player.isAlive() || player.isSpectator()) return;
 
-    public static DamageKnightJumpPacket decode(FriendlyByteBuf buffer) {
-        return new DamageKnightJumpPacket(buffer.readInt());
-    }
-
-    public static void handle(DamageKnightJumpPacket message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            Player playerEntity = context.get().getSender();
-
-            if (playerEntity != null) {
-                ItemStack stack = playerEntity.getItemBySlot(EquipmentSlot.LEGS);
-                stack.hurtAndBreak(message.damage, playerEntity, (onBroken) -> onBroken.broadcastBreakEvent(EquipmentSlot.LEGS));
-            }
-        });
-
-        context.get().setPacketHandled(true);
+        ItemStack stack = player.getItemBySlot(EquipmentSlot.LEGS);
+        var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        if (stack.getEnchantmentLevel(enchantments.getOrThrow(MMEnchantments.KNIGHT_JUMP)) > 0) {
+            stack.hurtAndBreak(1, player, EquipmentSlot.LEGS);
+        }
     }
 }

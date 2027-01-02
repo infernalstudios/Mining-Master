@@ -16,44 +16,36 @@
 
 package org.infernalstudios.miningmaster.network;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.NetworkRegistry;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.simple.SimpleChannel;
-import org.infernalstudios.miningmaster.MiningMaster;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class MMNetworkHandler {
     private static final String PROTOCOL_VERSION = "1";
-    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "main"),
-            () -> PROTOCOL_VERSION,
-            PROTOCOL_VERSION::equals,
-            PROTOCOL_VERSION::equals
-    );
 
-    private static int index;
-
-    public static synchronized void register() {
-        INSTANCE.messageBuilder(UpdateGemForgePacket.class, index++)
-                .encoder(UpdateGemForgePacket::encode)
-                .decoder(UpdateGemForgePacket::decode)
-                .consumerMainThread(UpdateGemForgePacket::handle).add();
-        INSTANCE.messageBuilder(DamageKnightJumpPacket.class, index++)
-                .encoder(DamageKnightJumpPacket::encode)
-                .decoder(DamageKnightJumpPacket::decode)
-                .consumerMainThread(DamageKnightJumpPacket::handle).add();
+    public static void register(IEventBus eventBus) {
+        eventBus.addListener(MMNetworkHandler::registerPayloads);
     }
 
-    public static <MSG> void sendToPlayer(MSG message, ServerPlayer player) {
-        INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), message);
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+
+        registrar.playToServer(UpdateGemForgePacket.TYPE, UpdateGemForgePacket.STREAM_CODEC, UpdateGemForgePacket::handle);
+        registrar.playToServer(DamageKnightJumpPacket.TYPE, DamageKnightJumpPacket.STREAM_CODEC, DamageKnightJumpPacket::handle);
     }
 
-    public static <MSG> void sendToAll(MSG message) {
-        INSTANCE.send(PacketDistributor.ALL.noArg(), message);
+    public static void sendToPlayer(CustomPacketPayload message, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, message);
     }
 
-    public static <MSG> void sendToServer(MSG message) {
-        INSTANCE.sendToServer(message);
+    public static void sendToAll(CustomPacketPayload message) {
+        PacketDistributor.sendToAllPlayers(message);
+    }
+
+    public static void sendToServer(CustomPacketPayload message) {
+        PacketDistributor.sendToServer(message);
     }
 }

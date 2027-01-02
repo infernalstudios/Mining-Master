@@ -23,7 +23,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -40,7 +39,6 @@ public class MiningMaster {
     public static final String MOD_ID = "miningmaster";
 
     public MiningMaster(IEventBus bus, ModContainer container) {
-        bus.addListener(this::commonSetup);
         bus.addListener(this::clientSetup);
 
         MMBlocks.register(bus);
@@ -53,14 +51,10 @@ public class MiningMaster {
         MMSounds.register(bus);
         MMLootModifiers.register(bus);
         MMFeatures.register(bus);
+        MMNetworkHandler.register(bus);
 
         NeoForge.EVENT_BUS.register(new MiningMasterEvents());
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NeoForge.EVENT_BUS.register(new MiningMasterClientEvents()));
-
-    }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        event.enqueueWork(MMNetworkHandler::register);
     }
 
     private void clientSetup(final FMLClientSetupEvent event) {

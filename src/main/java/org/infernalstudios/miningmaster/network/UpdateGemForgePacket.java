@@ -16,37 +16,28 @@
 
 package org.infernalstudios.miningmaster.network;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.NetworkEvent;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.infernalstudios.miningmaster.MiningMaster;
 import org.infernalstudios.miningmaster.containers.GemForgeContainer;
 
-import java.util.function.Supplier;
+public record UpdateGemForgePacket(boolean isActive) implements CustomPacketPayload {
+    public static final Type<UpdateGemForgePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "update_gem_forge"));
 
-public class UpdateGemForgePacket {
-    private final boolean isActive;
+    public static final StreamCodec<ByteBuf, UpdateGemForgePacket> STREAM_CODEC = ByteBufCodecs.BOOL.map(UpdateGemForgePacket::new, UpdateGemForgePacket::isActive);
 
-    public UpdateGemForgePacket(boolean isActive) {
-        this.isActive = isActive;
+    @Override
+    public Type<UpdateGemForgePacket> type() {
+        return TYPE;
     }
 
-    public static void encode(UpdateGemForgePacket message, FriendlyByteBuf buffer) {
-        buffer.writeBoolean(message.isActive);
-    }
-
-    public static UpdateGemForgePacket decode(FriendlyByteBuf buffer) {
-        return new UpdateGemForgePacket(buffer.readBoolean());
-    }
-
-    public static void handle(UpdateGemForgePacket message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> {
-            Player playerEntity = context.get().getSender();
-
-            if (playerEntity != null && playerEntity.getServer() != null && playerEntity.containerMenu instanceof GemForgeContainer) {
-                ((GemForgeContainer)playerEntity.containerMenu).setForgeActive(message.isActive);
-            }
-        });
-
-        context.get().setPacketHandled(true);
+    public static void handle(UpdateGemForgePacket message, IPayloadContext context) {
+        if (context.player().containerMenu instanceof GemForgeContainer menu && menu.stillValid(context.player()) && menu.isForgeActive() != message.isActive() && (!message.isActive() || menu.isRecipeValid())) {
+            menu.setForgeActive(message.isActive());
+        }
     }
 }
