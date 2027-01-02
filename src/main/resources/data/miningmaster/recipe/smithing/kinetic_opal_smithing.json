@@ -6,9 +6,5 @@
   "gem": {
     "item": "miningmaster:kinetic_opal"
   },
-  "enchantments": [
-    "minecraft:blast_protection",
-    "minecraft:knockback",
-    "minecraft:punch"
-  ]
+  "enchantments": "#miningmaster:kinetic_opal_enchants"
 }

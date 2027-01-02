@@ -6,10 +6,5 @@
   "gem": {
     "item": "miningmaster:spirit_garnet"
   },
-  "enchantments": [
-    "minecraft:thorns",
-    "minecraft:loyalty",
-    "minecraft:multishot",
-    "miningmaster:leeching"
-  ]
+  "enchantments": "#miningmaster:spirit_garnet_enchants"
 }

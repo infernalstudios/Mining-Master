@@ -6,10 +6,5 @@
   "gem": {
     "item": "miningmaster:haste_peridot"
   },
-  "enchantments": [
-    "minecraft:efficiency",
-    "minecraft:lure",
-    "minecraft:quick_charge",
-    "miningmaster:runner"
-  ]
+  "enchantments": "#miningmaster:haste_peridot_enchants"
 }

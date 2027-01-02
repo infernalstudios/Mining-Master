@@ -6,10 +6,5 @@
   "gem": {
     "item": "miningmaster:lucky_citrine"
   },
-  "enchantments": [
-    "minecraft:fortune",
-    "minecraft:luck_of_the_sea",
-    "minecraft:looting",
-    "minecraft:projectile_protection"
-  ]
+  "enchantments": "#miningmaster:lucky_citrine_enchants"
 }

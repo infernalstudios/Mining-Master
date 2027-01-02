@@ -6,10 +6,5 @@
   "gem": {
     "item": "miningmaster:power_pyrite"
   },
-  "enchantments": [
-    "minecraft:sharpness",
-    "minecraft:power",
-    "minecraft:impaling",
-    "miningmaster:stonebreaker"
-  ]
+  "enchantments": "#miningmaster:power_pyrite_enchants"
 }

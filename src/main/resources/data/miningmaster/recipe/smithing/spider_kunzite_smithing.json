@@ -6,9 +6,5 @@
   "gem": {
     "item": "miningmaster:spider_kunzite"
   },
-  "enchantments": [
-    "minecraft:bane_of_arthropods",
-    "minecraft:silk_touch",
-    "miningmaster:web_walker"
-  ]
+  "enchantments": "#miningmaster:spider_kunzite_enchants"
 }

@@ -6,9 +6,5 @@
   "gem": {
     "item": "miningmaster:ice_sapphire"
   },
-  "enchantments": [
-    "minecraft:frost_walker",
-    "miningmaster:freezing",
-    "miningmaster:snowpiercer"
-  ]
+  "enchantments": "#miningmaster:ice_sapphire_enchants"
 }

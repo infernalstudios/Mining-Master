@@ -6,9 +6,5 @@
   "gem": {
     "item": "miningmaster:divine_beryl"
   },
-  "enchantments": [
-    "minecraft:smite",
-    "minecraft:channeling",
-    "minecraft:piercing"
-  ]
+  "enchantments": "#miningmaster:divine_beryl_enchants"
 }

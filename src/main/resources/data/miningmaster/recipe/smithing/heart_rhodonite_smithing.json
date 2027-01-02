@@ -6,7 +6,5 @@
   "gem": {
     "item": "miningmaster:heart_rhodonite"
   },
-  "enchantments": [
-    "miningmaster:heartfelt"
-  ]
+  "enchantments": "#miningmaster:heart_rhodonite_enchants"
 }

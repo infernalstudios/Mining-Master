@@ -6,7 +6,5 @@
   "gem": {
     "item": "miningmaster:unbreaking_iolite"
   },
-  "enchantments": [
-    "minecraft:unbreaking"
-  ]
+  "enchantments": "#miningmaster:unbreaking_iolite_enchants"
 }

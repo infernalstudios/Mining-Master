@@ -6,10 +6,5 @@
   "gem": {
     "item": "miningmaster:fire_ruby"
   },
-  "enchantments": [
-    "minecraft:fire_aspect",
-    "minecraft:flame",
-    "minecraft:fire_protection",
-    "miningmaster:smelting"
-  ]
+  "enchantments": "#miningmaster:fire_ruby_enchants"
 }

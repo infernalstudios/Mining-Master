@@ -6,9 +6,5 @@
   "gem": {
     "item": "miningmaster:dive_aquamarine"
   },
-  "enchantments": [
-    "minecraft:aqua_affinity",
-    "minecraft:riptide",
-    "miningmaster:grace"
-  ]
+  "enchantments": "#miningmaster:dive_aquamarine_enchants"
 }
