@@ -1,5 +1,5 @@
 {
-  "replace": "false",
+  "replace": false,
   "values": [
     "miningmaster:fire_ruby_block",
     "miningmaster:ice_sapphire_block",
