@@ -16,131 +16,62 @@
 
 package org.infernalstudios.miningmaster.client.gui.recipebook;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookTabButton;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.infernalstudios.miningmaster.MiningMaster;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.Iterator;
 import java.util.List;
 
-@OnlyIn(Dist.CLIENT)
 public class GemForgeRecipeGui extends RecipeBookComponent {
     protected static final ResourceLocation RECIPE_BOOK_GEM_FORGE = ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "textures/gui/recipe_book_gem_forge.png");
-    private static final Component translationKeyForgable = Component.translatable(MiningMaster.MOD_ID + ".gui.recipebook.toggleRecipes.forgable");
+    private static final Component translationKeyForgeable = Component.translatable(MiningMaster.MOD_ID + ".gui.recipebook.toggleRecipes.forgeable");
 
-    protected Component getRecipeFilterName() {
-        return translationKeyForgable;
+    @Override
+    protected @NotNull Component getRecipeFilterName() {
+        return translationKeyForgeable;
     }
 
+    @Override
     protected void initFilterButtonTextures() {
-        this.filterButton.initTextureValues(152, 41, 28, 18, RECIPE_BOOK_GEM_FORGE);
+        StateSwitchingButton button = this.filterButton;
+        this.filterButton = new StateSwitchingButton(button.getX(), button.getY(), button.getWidth(), button.getHeight(), button.isStateTriggered()) {
+            @Override
+            public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+                graphics.blit(RECIPE_BOOK_GEM_FORGE, getX() - 101, getY(), 10, 13, 13, 14);
+
+                int u = isStateTriggered() ? 180 : 152;
+                int v = isHoveredOrFocused() ? 59 : 41;
+                graphics.blit(RECIPE_BOOK_GEM_FORGE, getX(), getY(), u, v, getWidth(), getHeight());
+            }
+        };
+        this.filterButton.setTooltip(button.getTooltip());
     }
 
     @Override
-    public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
+    public void setupGhostRecipe(@NotNull RecipeHolder<?> recipe, @NotNull List<Slot> slots) {
+        this.ghostRecipe.clear();
         this.ghostRecipe.setRecipe(recipe);
-        this.placeRecipe(this.menu.getGridWidth(), this.menu.getGridHeight(), this.menu.getResultSlotIndex(), recipe, recipe.getIngredients().iterator(), 0);
-    }
 
-    @Override
-    public void addItemToSlot(Iterator<Ingredient> ingredients, int slotIn, int maxAmount, int y, int x) {
-        Ingredient ingredient = ingredients.next();
-        if (!ingredient.isEmpty()) {
-            Slot slot;
-
-            if (ingredients.hasNext()) {
-                slot = this.menu.slots.get(slotIn);
-            } else {
-                slot = this.menu.slots.get(this.menu.getResultSlotIndex());
-            }
-
-            this.ghostRecipe.addIngredient(ingredient, slot.x, slot.y);
-        }
-    }
-
-    @Override
-    public void placeRecipe(int width, int height, int outputSlot, Recipe<?> recipe, Iterator<Ingredient> ingredients, int maxAmount) {
-        int i = width;
-        int j = height;
-
-        int k1 = 0;
-
-        for(int k = 0; k < height; ++k) {
-
-            boolean flag = (float)j < (float)height / 2.0F;
-            int l = Mth.floor((float)height / 2.0F - (float)j / 2.0F);
-            if (flag && l > k) {
-                k1 += width;
-                ++k;
-            }
-
-            for(int i1 = 0; i1 < width; ++i1) {
-                if (!ingredients.hasNext()) {
-                    return;
-                }
-
-                flag = (float)i < (float)width / 2.0F;
-                l = Mth.floor((float)width / 2.0F - (float)i / 2.0F);
-                int j1 = i;
-                boolean flag1 = i1 < i;
-                if (flag) {
-                    j1 = l + i;
-                    flag1 = l <= i1 && i1 < l + i;
-                }
-
-                if (flag1) {
-                    this.addItemToSlot(ingredients, k1, maxAmount, k, i1);
-                } else if (j1 == i1) {
-                    k1 += width - i1;
-                    break;
-                }
-
-                ++k1;
+        List<Ingredient> ingredients = recipe.value().getIngredients();
+        int catalyst = ingredients.size() - 1;
+        for (int i = 0; i < ingredients.size(); i++) {
+            Ingredient ingredient = ingredients.get(i);
+            if (!ingredient.isEmpty()) {
+                Slot slot = slots.get(i == catalyst ? this.menu.getResultSlotIndex() : i);
+                this.ghostRecipe.addIngredient(ingredient, slot.x, slot.y);
             }
         }
-
     }
 
     @Override
-    public void renderGhostRecipe(GuiGraphics graphics, int xOffset, int yOffset, boolean displayOutputSquare, float time) {
+    public void renderGhostRecipe(@NotNull GuiGraphics graphics, int xOffset, int yOffset, boolean displayOutputSquare, float time) {
         super.renderGhostRecipe(graphics, xOffset, yOffset, false, time);
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        if (this.isVisible()) {
-            graphics.pose().pushPose();
-            graphics.pose().translate(0.0F, 0.0F, 100.0F);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, RECIPE_BOOK_GEM_FORGE);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int i = (this.width - 147) / 2 - this.xOffset;
-            int j = (this.height - 166) / 2;
-            graphics.blit(RECIPE_BOOK_GEM_FORGE, i, j, 1, 1, 147, 166);
-            if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {
-                graphics.drawString(this.minecraft.font, SEARCH_HINT, i + 25, j + 14, -1);
-            } else {
-                this.searchBox.render(graphics, mouseX, mouseY, partialTicks);
-            }
-
-            for (RecipeBookTabButton recipetabtogglewidget : this.tabButtons) {
-                recipetabtogglewidget.render(graphics, mouseX, mouseY, partialTicks);
-            }
-
-            this.filterButton.render(graphics, mouseX, mouseY, partialTicks);
-            this.recipeBookPage.render(graphics, i, j, mouseX, mouseY, partialTicks);
-            graphics.pose().popPose();
-        }
     }
 }
