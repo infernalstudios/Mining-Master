@@ -16,8 +16,8 @@
 
 package org.infernalstudios.miningmaster.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -32,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.infernalstudios.miningmaster.access.LivingEntityAccess;
-import org.infernalstudios.miningmaster.enchantments.WebWalkerEnchantment;
 import org.infernalstudios.miningmaster.init.MMEnchantments;
 import org.infernalstudios.miningmaster.network.DamageKnightJumpPacket;
 import org.infernalstudios.miningmaster.network.MMNetworkHandler;
@@ -73,7 +72,7 @@ public abstract class MixinLivingEntity extends Entity implements LivingEntityAc
 
         if (!entity.isControlledByLocalInstance() || entity.isSpectator() || entity.isPassenger() || entity.isFallFlying()) return;
         if (entity instanceof Player player && player.getAbilities().flying) return;
-        if (!WebWalkerEnchantment.hasEnchantment(entity)) return;
+        if (!MMEnchantments.hasEnchantment(entity, EquipmentSlot.FEET, MMEnchantments.WEB_WALKER)) return;
         if (entity.level().getBlockStates(entity.getBoundingBox().deflate(0.001D)).noneMatch(state -> state.is(Blocks.COBWEB))) return;
 
         Vec3 movement = entity.getDeltaMovement();
@@ -97,14 +96,12 @@ public abstract class MixinLivingEntity extends Entity implements LivingEntityAc
             if (stack.is(Items.AIR)) {
                 return;
             }
-            ListTag nbtList = stack.getEnchantmentTags();
 
-            for (int i = 0; i < nbtList.size(); i++) {
-                CompoundTag idTag = nbtList.getCompound(i);
-                if (idTag.getString("id").equals(MMEnchantments.KNIGHT_JUMP.getId().toString())) {
-                    hasKnightJump = true;
-                    level = idTag.getInt("lvl");
-                }
+            int knightJumpLevel = MMEnchantments.getEnchantmentLevel((LivingEntity) (Object)this, EquipmentSlot.LEGS, MMEnchantments.KNIGHT_JUMP);
+
+            if (knightJumpLevel > 0) {
+                hasKnightJump = true;
+                level = knightJumpLevel;
             }
 
             if (hasKnightJump && this.knightJumpsUsed < level) {
@@ -118,8 +115,8 @@ public abstract class MixinLivingEntity extends Entity implements LivingEntityAc
     }
 
     @Inject(at = @At("RETURN"), method = "defineSynchedData")
-    private void MM_registerData(CallbackInfo ci) {
-        ((LivingEntity) (Object) this).getEntityData().define(GRACE_RECHARGED, true);
+    private void MM_registerData(CallbackInfo ci, @Local(argsOnly = true) SynchedEntityData.Builder builder) {
+        builder.define(GRACE_RECHARGED, true);
     }
 
     @Inject(at = @At("RETURN"), method = "addAdditionalSaveData")

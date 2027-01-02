@@ -1,0 +1,57 @@
+{
+  "description": {
+    "translate": "enchantment.miningmaster.snowpiercer"
+  },
+  "supported_items": "#minecraft:enchantable/leg_armor",
+  "weight": 2,
+  "max_level": 1,
+  "min_cost": {
+    "base": 20,
+    "per_level_above_first": 0
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 4,
+  "slots": [
+    "legs"
+  ],
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "minecraft:apply_mob_effect",
+          "to_apply": "minecraft:speed",
+          "min_duration": 1,
+          "max_duration": 1,
+          "min_amplifier": 1,
+          "max_amplifier": 1
+        },
+        "requirements": {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:location_check",
+              "offsetY": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "#miningmaster:snowpiercer_blocks"
+                }
+              }
+            },
+            {
+              "condition": "minecraft:location_check",
+              "offsetY": -1,
+              "predicate": {
+                "block": {
+                  "blocks": "#miningmaster:snowpiercer_blocks"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

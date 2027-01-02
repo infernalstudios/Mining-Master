@@ -28,22 +28,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.infernalstudios.miningmaster.client.gui.screen.inventory.GemForgeScreen;
-import org.infernalstudios.miningmaster.enchantments.GraceEnchantment;
-import org.infernalstudios.miningmaster.enchantments.HeartfeltEnchantment;
-import org.infernalstudios.miningmaster.enchantments.KnightJumpEnchantment;
-import org.infernalstudios.miningmaster.enchantments.RunnerEnchantment;
-import org.infernalstudios.miningmaster.enchantments.SnowpiercerEnchantment;
 import org.infernalstudios.miningmaster.events.MiningMasterClientEvents;
 import org.infernalstudios.miningmaster.events.MiningMasterEvents;
-import org.infernalstudios.miningmaster.init.MMBlocks;
-import org.infernalstudios.miningmaster.init.MMContainerTypes;
-import org.infernalstudios.miningmaster.init.MMEnchantments;
-import org.infernalstudios.miningmaster.init.MMFeatures;
-import org.infernalstudios.miningmaster.init.MMItems;
-import org.infernalstudios.miningmaster.init.MMLootModifiers;
-import org.infernalstudios.miningmaster.init.MMRecipes;
-import org.infernalstudios.miningmaster.init.MMSounds;
-import org.infernalstudios.miningmaster.init.MMTileEntityTypes;
+import org.infernalstudios.miningmaster.init.*;
 import org.infernalstudios.miningmaster.network.MMNetworkHandler;
 
 
@@ -59,7 +46,7 @@ public class MiningMaster {
         MMBlocks.register(bus);
         MMItems.register(bus);
         MMItems.TABS.register(bus);
-        MMEnchantments.register(bus);
+        MMEnchantmentEffects.register(bus);
         MMRecipes.register(bus);
         MMContainerTypes.register(bus);
         MMTileEntityTypes.register(bus);
@@ -69,14 +56,6 @@ public class MiningMaster {
 
         NeoForge.EVENT_BUS.register(new MiningMasterEvents());
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NeoForge.EVENT_BUS.register(new MiningMasterClientEvents()));
-        NeoForge.EVENT_BUS.addListener(RunnerEnchantment::onItemAttributeModifierCalculate);
-        NeoForge.EVENT_BUS.addListener(RunnerEnchantment::onLivingUpdate);
-        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemAttributeModifierCalculate);
-        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onItemUnequip);
-        NeoForge.EVENT_BUS.addListener(HeartfeltEnchantment::onLivingDamage);
-        NeoForge.EVENT_BUS.addListener(SnowpiercerEnchantment::onLivingUpdate);
-        NeoForge.EVENT_BUS.addListener(GraceEnchantment::onLivingUpdate);
-        NeoForge.EVENT_BUS.addListener(KnightJumpEnchantment::onClientTick);
 
     }
 

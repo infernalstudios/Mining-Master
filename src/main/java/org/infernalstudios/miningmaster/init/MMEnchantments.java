@@ -16,32 +16,59 @@
 
 package org.infernalstudios.miningmaster.init;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.ForgeRegistries;
-import net.neoforged.neoforge.registries.RegistryObject;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.infernalstudios.miningmaster.MiningMaster;
-import org.infernalstudios.miningmaster.enchantments.*;
 
 public class MMEnchantments {
-    public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, MiningMaster.MOD_ID);
+    public static final ResourceKey<Enchantment> FREEZING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "freezing"));
+    public static final ResourceKey<Enchantment> LEECHING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "leeching"));
+    public static final ResourceKey<Enchantment> SMELTING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "smelting"));
+    public static final ResourceKey<Enchantment> STONEBREAKER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "stonebreaker"));
+    public static final ResourceKey<Enchantment> RUNNER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "runner"));
+    public static final ResourceKey<Enchantment> HEARTFELT = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "heartfelt"));
+    public static final ResourceKey<Enchantment> FLOATATION = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "floatation"));
+    public static final ResourceKey<Enchantment> KNIGHT_JUMP = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "knight_jump"));
+    public static final ResourceKey<Enchantment> SNOWPIERCER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "snowpiercer"));
+    public static final ResourceKey<Enchantment> GRACE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "grace"));
+    public static final ResourceKey<Enchantment> WEB_WALKER = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "web_walker"));
 
-    public static final RegistryObject<Enchantment> FREEZING = ENCHANTMENTS.register("freezing", () -> new FreezingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> LEECHING = ENCHANTMENTS.register("leeching", () -> new LeechingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> SMELTING = ENCHANTMENTS.register("smelting", () -> new SmeltingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> STONEBREAKER = ENCHANTMENTS.register("stonebreaker", () -> new StonebreakerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> RUNNER = ENCHANTMENTS.register("runner", () -> new RunnerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.FEET));
-    public static final RegistryObject<Enchantment> HEARTFELT = ENCHANTMENTS.register("heartfelt", () -> new HeartfeltEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET));
-    public static final RegistryObject<Enchantment> FLOATATION = ENCHANTMENTS.register("floatation", () -> new FloatationEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAINHAND));
-    public static final RegistryObject<Enchantment> KNIGHT_JUMP = ENCHANTMENTS.register("knight_jump", () -> new KnightJumpEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.LEGS));
-    public static final RegistryObject<Enchantment> SNOWPIERCER = ENCHANTMENTS.register("snowpiercer", () -> new SnowpiercerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.LEGS));
-    public static final RegistryObject<Enchantment> GRACE = ENCHANTMENTS.register("grace", () -> new GraceEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.CHEST));
-    public static final RegistryObject<Enchantment> WEB_WALKER = ENCHANTMENTS.register("web_walker", WebWalkerEnchantment::new);
+    public static boolean hasEnchantment(LivingEntity livingEntity, EquipmentSlot equipmentSlot, ResourceKey<Enchantment> enchantment) {
+        ItemStack stack = livingEntity.getItemBySlot(equipmentSlot);
+        ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
+        if (enchantments == null) return false;
 
-    public static void register(IEventBus eventBus) {
-        ENCHANTMENTS.register(eventBus);
-        MiningMaster.LOGGER.info("Mining Master: Enchantments Registered!");
+        for(Object2IntMap.Entry<Holder<Enchantment>> enchant : enchantments.entrySet()) {
+            if (enchant.getKey().is(enchantment.location())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static int getEnchantmentLevel(LivingEntity livingEntity, EquipmentSlot equipmentSlot, ResourceKey<Enchantment> enchantment) {
+        ItemStack stack = livingEntity.getItemBySlot(equipmentSlot);
+        return getEnchantmentLevel(stack, enchantment);
+    }
+
+    public static int getEnchantmentLevel(ItemStack stack, ResourceKey<Enchantment> enchantment) {
+        ItemEnchantments enchantments = stack.get(DataComponents.ENCHANTMENTS);
+        if (enchantments == null) return 0;
+
+        for(Object2IntMap.Entry<Holder<Enchantment>> enchant : enchantments.entrySet()) {
+            if (enchant.getKey().is(enchantment.location())) {
+                return enchant.getIntValue();
+            }
+        }
+        return 0;
     }
 }

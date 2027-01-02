@@ -16,12 +16,10 @@
 
 package org.infernalstudios.miningmaster.mixin;
 
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import org.infernalstudios.miningmaster.init.MMEnchantments;
@@ -35,17 +33,12 @@ public class MixinAbstractArrow {
     private int freezingLevel = 0;
     private int floatingLevel = 0;
 
-    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;)V", at = @At("RETURN"))
-    private void MM_setEnchantsOnCreation(EntityType entityType, LivingEntity shooter, Level level, CallbackInfo ci) {
-        int freezing = EnchantmentHelper.getEnchantmentLevel(MMEnchantments.FREEZING.get(), shooter);
-        int floating = EnchantmentHelper.getEnchantmentLevel(MMEnchantments.FLOATATION.get(), shooter);
+    @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)V", at = @At("RETURN"))
+    private void MM_setEnchantsOnCreation(EntityType p_36721_, LivingEntity shooter, Level p_36722_, ItemStack stack, ItemStack p_345000_, CallbackInfo ci) {
+        int freezing = MMEnchantments.getEnchantmentLevel(stack, MMEnchantments.FREEZING);
 
         if (freezing > 0) {
             this.freezingLevel = freezing;
-        }
-
-        if (floating > 0) {
-            this.floatingLevel = floating;
         }
     }
 
@@ -54,12 +47,6 @@ public class MixinAbstractArrow {
         if (this.freezingLevel > 0) {
             if (hitResult.getEntity() instanceof LivingEntity livingEntity && !livingEntity.level().isClientSide() && !livingEntity.isDeadOrDying()) {
                 livingEntity.setTicksFrozen(Math.max(livingEntity.getTicksFrozen(), livingEntity.getTicksRequiredToFreeze() + 120 * this.freezingLevel));
-            }
-        }
-
-        if (this.floatingLevel > 0) {
-            if (hitResult.getEntity() instanceof LivingEntity livingEntity) {
-                livingEntity.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 4 * this.floatingLevel));
             }
         }
     }

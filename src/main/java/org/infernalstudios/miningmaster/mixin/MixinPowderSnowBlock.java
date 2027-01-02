@@ -16,16 +16,11 @@
 
 package org.infernalstudios.miningmaster.mixin;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.PowderSnowBlock;
-import org.infernalstudios.miningmaster.MiningMaster;
+import org.infernalstudios.miningmaster.init.MMEnchantments;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -37,15 +32,8 @@ public class MixinPowderSnowBlock {
     @Inject(method = "canEntityWalkOnPowderSnow", at = @At("RETURN"), cancellable = true)
     private static void MM_snowpiercerWalkOnPowderSnow(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (entity instanceof LivingEntity livingEntity) {
-            ItemStack leggingsStack = livingEntity.getItemBySlot(EquipmentSlot.LEGS);
-            ListTag enchantments = leggingsStack.getEnchantmentTags();
-
-            for(int i = 0; i < enchantments.size(); ++i) {
-                CompoundTag compoundtag = enchantments.getCompound(i);
-                ResourceLocation tagEnchantment = EnchantmentHelper.getEnchantmentId(compoundtag);
-                if (tagEnchantment != null && tagEnchantment.equals(ResourceLocation.fromNamespaceAndPath(MiningMaster.MOD_ID, "snowpiercer"))) {
-                    cir.setReturnValue(true);
-                }
+            if (MMEnchantments.hasEnchantment(livingEntity, EquipmentSlot.LEGS, MMEnchantments.SNOWPIERCER)) {
+                cir.setReturnValue(true);
             }
         }
     }

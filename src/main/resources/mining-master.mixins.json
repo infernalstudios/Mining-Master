@@ -10,7 +10,6 @@
   "mixins": [
     "MixinAbstractArrow",
     "MixinLivingEntity",
-    "MixinPlayer",
     "MixinPowderSnowBlock",
     "MixinWebBlock"
   ]
