@@ -27,10 +27,10 @@
     }
   ],
   "catalyst": {
-    "id": "minecraft:diamond_chestplate"
+    "item": "minecraft:diamond_chestplate"
   },
   "result": {
-    "item": "miningmaster:paragon_chestplate"
+    "id": "miningmaster:paragon_chestplate"
   },
   "enchantments": [
     {
