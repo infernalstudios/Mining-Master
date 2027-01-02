@@ -17,51 +17,47 @@
 package org.infernalstudios.miningmaster.items;
 
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
+import java.util.List;
+import java.util.Optional;
 
-public class GemBowItem extends BowItem {
-    private final Pair<Supplier<Enchantment>, Integer>[] enchantments;
+public class GemBowItem extends BowItem implements GemEquipmentItem {
+    private final Pair<ResourceKey<Enchantment>, Integer>[] enchantments;
 
     @SafeVarargs
-    public GemBowItem(Properties builder,  Pair<Supplier<Enchantment>, Integer>... enchantments) {
+    public GemBowItem(Properties builder,  Pair<ResourceKey<Enchantment>, Integer>... enchantments) {
         super(builder);
         this.enchantments = enchantments;
     }
 
     @Override
-    public @NotNull ItemStack getDefaultInstance() {
-        ItemStack instance = super.getDefaultInstance();
-        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
-            instance.enchant(pair.getFirst().get(), pair.getSecond());
-        }
-        return instance;
-    }
-
-    @Override
     public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
-        if (entityLiving instanceof Player) {
-            Player playerentity = (Player) entityLiving;
-            boolean hasInfinity = playerentity.getAbilities().instabuild || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, stack) > 0;
+        if (entityLiving instanceof Player playerentity) {
             ItemStack itemstack = playerentity.getProjectile(stack);
 
-            int ticksUsed = this.getUseDuration(stack) - timeLeft;
-            ticksUsed = net.neoforged.neoforge.event.ForgeEventFactory.onArrowLoose(stack, worldIn, playerentity, ticksUsed, !itemstack.isEmpty() || hasInfinity);
+            Optional<Holder.Reference<Enchantment>> infinity = worldIn.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.INFINITY);
+            boolean hasInfinity = playerentity.hasInfiniteMaterials() || (infinity.isPresent() && stack.getEnchantmentLevel(infinity.get()) > 0);
+
+            int ticksUsed = this.getUseDuration(stack, entityLiving) - timeLeft;
+            ticksUsed = EventHooks.onArrowLoose(stack, worldIn, playerentity, ticksUsed, !itemstack.isEmpty() || hasInfinity);
 
             if (ticksUsed < 0) {
                 return;
@@ -73,58 +69,34 @@ public class GemBowItem extends BowItem {
                 }
 
                 float velocity = getPowerForTime(ticksUsed);
-                if (!((double) velocity < 0.1D)) {
-                    boolean flag1 = playerentity.getAbilities().instabuild || (itemstack.getItem() instanceof ArrowItem && ((ArrowItem) itemstack.getItem()).isInfinite(itemstack, stack, playerentity));
-                    if (!worldIn.isClientSide) {
-                        ArrowItem arrowitem = (ArrowItem)(itemstack.getItem() instanceof ArrowItem ? itemstack.getItem() : Items.ARROW);
 
-                        AbstractArrow abstractArrowEntity = arrowitem.createArrow(worldIn, itemstack, playerentity);
-                        abstractArrowEntity = customArrow(abstractArrowEntity);
+                if (velocity >= 0.1F) {
+                    if (worldIn instanceof ServerLevel serverLevel) {
+                        List<ItemStack> projectiles = draw(stack, itemstack, playerentity);
 
-                        abstractArrowEntity.shootFromRotation(playerentity, playerentity.getXRot(), playerentity.getYRot(), 0.0F, velocity * 4.5F, 1.0F);
-
-                        // Reduce the damage to counteract increasing the arrow velocity
-                        abstractArrowEntity.setBaseDamage((abstractArrowEntity.getBaseDamage() / 1.5D) + 0.1D);
-
-                        if (velocity == 1.0F) {
-                            abstractArrowEntity.setCritArrow(true);
+                        if (projectiles.isEmpty()) {
+                            return;
                         }
 
-                        int powerLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.POWER_ARROWS, stack);
-                        if (powerLevel > 0) {
-                            abstractArrowEntity.setBaseDamage(abstractArrowEntity.getBaseDamage() + (double) powerLevel * 0.5D + 0.5D);
-                        }
-
-                        int punchLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PUNCH_ARROWS, stack);
-                        if (punchLevel > 0) {
-                            abstractArrowEntity.setKnockback(punchLevel);
-                        }
-
-                        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, stack) > 0) {
-                            abstractArrowEntity.setSecondsOnFire(100);
-                        }
-
-                        stack.hurtAndBreak(1, playerentity, (player) -> {
-                            player.broadcastBreakEvent(playerentity.getUsedItemHand());
-                        });
-                        if (flag1 || playerentity.getAbilities().instabuild && (itemstack.getItem() == Items.SPECTRAL_ARROW || itemstack.getItem() == Items.TIPPED_ARROW)) {
-                            abstractArrowEntity.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                        }
-
-                        worldIn.addFreshEntity(abstractArrowEntity);
+                        this.shoot(serverLevel, playerentity, playerentity.getUsedItemHand(), stack, projectiles, velocity * 4.5F, 1.0F, velocity == 1.0F, null);
                     }
 
                     worldIn.playSound(null, playerentity.getX(), playerentity.getY(), playerentity.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (playerentity.getRandom().nextFloat() * 0.4F + 1.2F) + velocity * 0.5F);
-                    if (!flag1 && !playerentity.getAbilities().instabuild) {
-                        itemstack.shrink(1);
-                        if (itemstack.isEmpty()) {
-                            playerentity.getInventory().removeItem(itemstack);
-                        }
-                    }
-
                     playerentity.awardStat(Stats.ITEM_USED.get(this));
                 }
             }
         }
+    }
+
+    @Override
+    public @NotNull AbstractArrow customArrow(@NotNull AbstractArrow arrow, @NotNull ItemStack projectileStack, @NotNull ItemStack weaponStack) {
+        arrow = super.customArrow(arrow, projectileStack, weaponStack);
+        arrow.setBaseDamage((arrow.getBaseDamage() / 1.5D) + 0.1D);
+        return arrow;
+    }
+
+    @Override
+    public Pair<ResourceKey<Enchantment>, Integer>[] getEnchantments() {
+        return enchantments;
     }
 }

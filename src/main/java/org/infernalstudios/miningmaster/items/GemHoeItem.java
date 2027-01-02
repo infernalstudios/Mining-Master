@@ -17,37 +17,31 @@
 package org.infernalstudios.miningmaster.items;
 
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
-
-public class GemHoeItem extends HoeItem {
+public class GemHoeItem extends HoeItem implements GemEquipmentItem {
     private final Ingredient repairItems;
-    private final Pair<Supplier<Enchantment>, Integer>[] enchantments;
+    private final Pair<ResourceKey<Enchantment>, Integer>[] enchantments;
 
     @SafeVarargs
-    public GemHoeItem(Tier itemTier, Ingredient repairItems, int attackDamage, float attackSpeed, Properties properties, Pair<Supplier<Enchantment>, Integer>... enchantments) {
-        super(itemTier, attackDamage, attackSpeed, properties);
+    public GemHoeItem(Tier itemTier, Ingredient repairItems, Properties properties, Pair<ResourceKey<Enchantment>, Integer>... enchantments) {
+        super(itemTier, properties);
         this.repairItems = repairItems;
         this.enchantments = enchantments;
     }
 
     @Override
-    public @NotNull ItemStack getDefaultInstance() {
-        ItemStack instance = super.getDefaultInstance();
-        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
-            instance.enchant(pair.getFirst().get(), pair.getSecond());
-        }
-        return instance;
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+        return this.repairItems.test(repair);
     }
 
     @Override
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return this.repairItems.test(repair);
+    public Pair<ResourceKey<Enchantment>, Integer>[] getEnchantments() {
+        return enchantments;
     }
 }

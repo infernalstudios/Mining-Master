@@ -17,37 +17,31 @@
 package org.infernalstudios.miningmaster.items;
 
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
-
-public class GemSwordItem extends SwordItem {
+public class GemSwordItem extends SwordItem implements GemEquipmentItem {
     private final Ingredient repairItems;
-    private final Pair<Supplier<Enchantment>, Integer>[] enchantments;
+    private final Pair<ResourceKey<Enchantment>, Integer>[] enchantments;
 
     @SafeVarargs
-    public GemSwordItem(Tier tier, Ingredient repairItems, int attackDamageIn, float attackSpeedIn, Properties builderIn, Pair<Supplier<Enchantment>, Integer>... enchantments) {
-        super(tier, attackDamageIn, attackSpeedIn, builderIn);
+    public GemSwordItem(Tier tier, Ingredient repairItems, Properties builderIn, Pair<ResourceKey<Enchantment>, Integer>... enchantments) {
+        super(tier, builderIn);
         this.repairItems = repairItems;
         this.enchantments = enchantments;
     }
 
     @Override
-    public @NotNull ItemStack getDefaultInstance() {
-        ItemStack instance = super.getDefaultInstance();
-        for (Pair<Supplier<Enchantment>, Integer> pair : this.enchantments) {
-            instance.enchant(pair.getFirst().get(), pair.getSecond());
-        }
-        return instance;
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+            return this.repairItems.test(repair);
     }
 
     @Override
-    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-            return this.repairItems.test(repair);
+    public Pair<ResourceKey<Enchantment>, Integer>[] getEnchantments() {
+        return enchantments;
     }
 }

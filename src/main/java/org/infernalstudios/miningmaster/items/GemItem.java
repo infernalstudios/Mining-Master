@@ -5,9 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
 public class GemItem extends Item {
@@ -15,10 +14,8 @@ public class GemItem extends Item {
         super(new Item.Properties());
     }
 
-
-
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext p_339594_, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
         if (Screen.hasShiftDown()) {
             tooltip.add(Component.literal("\u00A7dCombine with an item in a smithing table to enchant!"));
         } else {
