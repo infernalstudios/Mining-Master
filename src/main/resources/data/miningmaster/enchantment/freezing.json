@@ -28,7 +28,7 @@
         "affected": "victim",
         "effect": {
           "type": "miningmaster:freezing",
-          "amount": {
+          "freeze_ticks": {
             "type": "minecraft:linear",
             "base": 120,
             "per_level_above_first": 120
