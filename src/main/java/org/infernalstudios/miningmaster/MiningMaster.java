@@ -38,6 +38,7 @@ public class MiningMaster {
     public static final String MOD_ID = "miningmaster";
 
     public MiningMaster(IEventBus bus, ModContainer container) {
+        MMArmorMaterials.register(bus);
         MMBlocks.register(bus);
         MMItems.register(bus);
         MMItems.TABS.register(bus);
